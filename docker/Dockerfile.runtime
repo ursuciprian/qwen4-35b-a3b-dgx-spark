@@ -1,0 +1,11 @@
+# Runtime image for zigtf-qwen4:carbon-v1 on NVIDIA DGX Spark (GB10, sm_121a)
+#
+# Bundles the ReleaseFast sm_121a tensorfold-native binary alongside
+# cuda-compat-13.3 (libcuda.so.610.43.02) so CUDA 13.3 sm_121a fatbins run
+# cleanly on host driver 580.x without modifying the host driver.
+
+FROM zigtf-qwen4:c05d9ff3-p8
+COPY tensorfold-native /opt/tf/bin/tensorfold-native
+COPY cuda-compat-13.3 /opt/cuda-compat-13.3
+RUN chmod 755 /opt/tf/bin/tensorfold-native
+ENV LD_LIBRARY_PATH=/opt/cuda-compat-13.3:/opt/tf/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64

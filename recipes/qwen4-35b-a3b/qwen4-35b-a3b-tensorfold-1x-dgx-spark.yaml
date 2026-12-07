@@ -1,0 +1,63 @@
+recipe_version: "2"
+description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on one DGX Spark with TensorFold native carbon-v1 (c05d9ff3 + Qwen4 base + sm_121a native MXFP8/NVFP4 TC prefill, TC QSA indexer, fused PDL HC Q8 decode, single-launch MoE router, compact HEAD2, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, OpenAI-compatible API on port 8000."
+
+model: RadixArk/Qwen4-35B-A3B-NVFP4
+model_revision: 7d83fac3c8f038eebf69d6373e332853fb5001a7
+container: zigtf-qwen4:carbon-v1
+runtime: vllm
+
+min_nodes: 1
+max_nodes: 1
+
+metadata:
+  image_id: "sha256:c40e86f58eb88a808ee4598783df2b241b3f9b133e36036a20c1b011efb6b67e"
+  image_hosting: "local build on the node (build instructions in docker/ and patches/)"
+  engine: "tensorfold-native 1.3.8, upstream c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0 + qwen4-base + carbon-v1 (41561eaaa), CUDA 13.3 sm_121a + cuda-compat-13.3 + xgrammar v0.2.8"
+  license_model: "Apache-2.0"
+  license_engine: "Apache-2.0"
+
+defaults:
+  port: 8000
+  host: 0.0.0.0
+  max_model_len: 262144
+  prompt_cache_gib: 16
+  parallel: 32
+  engine_model_name: qwen4-35b-a3b
+
+env:
+  TF_FLASHNEXT_TABLE_WARM: "1"
+  TF_FLASHNEXT_GATHER_EARLY: "1"
+  TF_FLASHNEXT_ATTN_LANES: "1"
+  TF_FLASHNEXT_ATTN_LANES_PAGED: "1"
+  TF_FLASHNEXT_GDN_LANES32: "1"
+  TF_FLASHNEXT_DEVICE_DRAW: "1"
+  TF_FLASHNEXT_KV_PAGES: "4096"
+  TF_FLASHNEXT_DENSE_Q8: "3"
+  TF_FLASHNEXT_HEAD2: "1"
+  TF_FLASHNEXT_HEAD2_KEEP: "256"
+  TF_FLASHNEXT_HEAD2_COMPACT: "1"
+  TF_FLASHNEXT_MXFP8_TC: "1"
+  TF_FLASHNEXT_MOE_FP4_TC: "1"
+  TF_FLASHNEXT_PROMPT_EXPERT_TILE: "2"
+  TF_FLASHNEXT_QSA_TC: "1"
+  TF_FLASHNEXT_HC_Q8_FUSE: "1"
+  TF_FLASHNEXT_ROUTER_FAST: "1"
+  TF_FLASHNEXT_MOE_PDL: "1"
+  TF_FLASHNEXT_ATTN_PIPE: "0"
+  TF_FLASHNEXT_PREFILL_MTP_LEAN: "1"
+  TF_FLASHNEXT_CHUNK_SOLO: "8192"
+
+command: |
+  S=${HF_HUB_CACHE:-${HF_HOME:-/cache/huggingface}/hub}/models--RadixArk--Qwen4-35B-A3B-NVFP4/snapshots/7d83fac3c8f038eebf69d6373e332853fb5001a7; M=/tmp/qwen4-serve-7d83fac3; mkdir -p $M && for f in $S/*; do ln -sfn $f $M/; done && for f in $S/tokenizer-compat/*; do ln -sfn $f $M/; done && rm -f $M/tokenizer-compat
+  tf_serve() {
+    exec tensorfold-native serve "$M" \
+      --host {host} \
+      --port {port} \
+      --name {engine_model_name} \
+      --alias {model} \
+      --alias qwen4 \
+      --context {max_model_len} \
+      --prompt-cache-gib {prompt_cache_gib} \
+      --parallel {parallel}
+  }
+  tf_serve
