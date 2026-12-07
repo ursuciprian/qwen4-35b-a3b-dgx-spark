@@ -1,20 +1,52 @@
+# Release: v1.0.0 (2026-12-07)
+# Qwen4-35B-A3B NVFP4 on one NVIDIA DGX Spark (GB10, sm_121a) with TensorFold native (carbon-v1).
+#
+# Image: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.0.0 (259.1 MB compressed, 887 MB unpacked)
+#   Manifest digest: sha256:fff5a15d6e19dd2afe2ea0b3d2092835c584557fcef3d364bf58f393db1b7946
+#   Image ID:        sha256:63d7e0aab24295d6081fc6a05f31108143b6ede81673e687bfe629ca25354c84
+#   tensorfold-native (41561eaaa): sha256:f765f8115773cd6ac975791e736b25d9ba72ecb7ca888f1718d2fd0e681d49bf
+#   libtfgrammar.so (xgrammar v0.2.8 97787376 + dlpack bbd2f4d3):
+#                    sha256:9b3e33f8baa810427548ebc04ac80f9ef98e7281298e6df8410d9d0e84c88b31
+#   cuda-compat-13.3 (610.43.02 from nvcr.io/nvidia/pytorch:26.07-py3): md5:5f38b4ba53bff882bf86baaecb6f3c29
+#
+# Same-day benchmark vs ctrl-p6-mtp (dgx-02, 2026-12-07, --prompt-cache-gib 0 --parallel 32, median of 3):
+#   - Decode code c1/c4/c8/c16/c32 (T=0): 100.3 / 244.3 / 345.6 / 456.0 / 375.2 tok/s (+25% to +42%)
+#   - Decode prose c1/c16/c32 (T=1.0 card): 73.9 / 392.4 / 333.5 tok/s (+31% to +35%)
+#   - Decode math c1 (T=0 / T=0.6): 105.5 / 105.3 tok/s (+29% / +35%)
+#   - Cold prefill 2K/8K/32K/131K: 4,369 / 4,266 / 4,154 / 3,944 tok/s (+3.9% to +13.3%)
+#
+# Full Quality Gate (dgx-01, 2026-12-07, --prompt-cache-gib 16 --parallel 32):
+#   - tool-eval-bench --hardmode (88 scenarios): 92/100 (pass >= 88)
+#   - TC-45 (tool_choice=required, 5 trials): 5/5 (100.0 ± 0.0, 64 ms TTFT)
+#   - straggler (c5..c16 x 3 rounds): worst wall max/median 1.03 (pass <= 1.05, 0 preemptions)
+#   - Retrieval Rule 2 (8K..128K, up to 234,979 actual tokens): T=0 120/120, T=1.0 234/240 (PASS)
+#   - Lowest MemAvailable: 55,250 MB; 0 HTTP 5xx; 0 U+FFFD
+#
+# Run:
+#   sparkrun registry add https://github.com/ursuciprian/qwen4-35b-a3b-dgx-spark
+#   sparkrun run qwen4-35b-a3b-tensorfold-1x-dgx-spark --hosts <spark> --solo
+
 recipe_version: "2"
-description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on one DGX Spark with TensorFold native carbon-v1 (c05d9ff3 + Qwen4 base + sm_121a native MXFP8/NVFP4 TC prefill, TC QSA indexer, fused PDL HC Q8 decode, single-launch MoE router, compact HEAD2, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, quality-gated (hardmode 92/100, TC-45 5/5, straggler max/median 1.03, Retrieval Rule 2 T=0 120/120 & T=1.0 234/240 to 235K tokens), OpenAI-compatible API on port 8000."
+builder: docker-pull
+description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on one DGX Spark with TensorFold native carbon-v1 (c05d9ff3 + Qwen4 base + sm_121a native MXFP8/NVFP4 TC prefill, TC QSA indexer, fused PDL HC Q8 decode, single-launch MoE router, compact HEAD2, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, quality-gated v1.0.0 (hardmode 92/100, TC-45 5/5, straggler max/median 1.03, Retrieval Rule 2 T=0 120/120 & T=1.0 234/240 to 235K tokens), OpenAI-compatible API on port 8000."
 
 model: RadixArk/Qwen4-35B-A3B-NVFP4
 model_revision: 7d83fac3c8f038eebf69d6373e332853fb5001a7
-container: zigtf-qwen4:carbon-v1
+container: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.0.0
 runtime: vllm
 
 min_nodes: 1
 max_nodes: 1
 
 metadata:
-  image_id: "sha256:c40e86f58eb88a808ee4598783df2b241b3f9b133e36036a20c1b011efb6b67e"
-  image_hosting: "local build on the node (build instructions in docker/ and patches/)"
-  engine: "tensorfold-native 1.3.8, upstream c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0 + qwen4-base + carbon-v1 (41561eaaa), CUDA 13.3 sm_121a + cuda-compat-13.3 + xgrammar v0.2.8"
+  release: "v1.0.0"
+  image_digest: "sha256:fff5a15d6e19dd2afe2ea0b3d2092835c584557fcef3d364bf58f393db1b7946"
+  image_id: "sha256:63d7e0aab24295d6081fc6a05f31108143b6ede81673e687bfe629ca25354c84"
+  image_hosting: "ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.0.0 (public)"
+  engine: "tensorfold-native 1.3.8, upstream c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0 + qwen4-base + carbon-v1 (41561eaaa), CUDA 13.3 sm_121a + cuda-compat-13.3"
+  xgrammar: "mlc-ai/xgrammar v0.2.8 (97787376faee5ed8466cfad57c99855e4ce2f6aa) + dlpack (bbd2f4d32427e548797929af08cfe2a9cbb3cf12)"
   license_model: "Apache-2.0"
-  license_engine: "Apache-2.0"
+  license_engine: "Apache-2.0 (NVIDIA cuda-compat-13.3 under NVIDIA SLA; see NOTICE)"
 
 defaults:
   port: 8000

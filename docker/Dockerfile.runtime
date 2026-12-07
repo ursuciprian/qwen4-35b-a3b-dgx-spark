@@ -1,11 +1,32 @@
-# Runtime image for zigtf-qwen4:carbon-v1 on NVIDIA DGX Spark (GB10, sm_121a)
+# Slim runtime image for Qwen4-35B-A3B on NVIDIA DGX Spark (GB10, sm_121a)
 #
-# Bundles the ReleaseFast sm_121a tensorfold-native binary alongside
-# cuda-compat-13.3 (libcuda.so.610.43.02) so CUDA 13.3 sm_121a fatbins run
-# cleanly on host driver 580.x without modifying the host driver.
+# tensorfold-native links only libc.so.6 and libtfgrammar.so links only libc/libm,
+# so the runtime needs only ubuntu:24.04 + CA certificates + the binary +
+# libtfgrammar.so + cuda-compat-13.3 (610.43.02 from nvcr.io/nvidia/pytorch:26.07-py3)
+# + upstream license/notice files (~887 MB unpacked).
 
-FROM zigtf-qwen4:c05d9ff3-p8
+FROM ubuntu:24.04
+
+COPY ca-certs/ /etc/ssl/certs/
 COPY tensorfold-native /opt/tf/bin/tensorfold-native
-COPY cuda-compat-13.3 /opt/cuda-compat-13.3
-RUN chmod 755 /opt/tf/bin/tensorfold-native
-ENV LD_LIBRARY_PATH=/opt/cuda-compat-13.3:/opt/tf/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64:/usr/local/cuda/lib64
+COPY libtfgrammar.so /opt/tf/lib/libtfgrammar.so
+COPY tf-opt-licenses/ /opt/tf/LICENSES/
+COPY TensorFold-licenses/ /src/TensorFold/
+COPY cuda-compat-13.3/ /opt/cuda-compat-13.3/
+COPY nvidia-license.txt /workspace/license.txt
+
+RUN chmod 755 /opt/tf/bin/tensorfold-native /opt/tf/lib/libtfgrammar.so && ldconfig
+
+ENV PATH=/opt/tf/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    LD_LIBRARY_PATH=/opt/cuda-compat-13.3:/opt/tf/lib:/usr/local/nvidia/lib:/usr/local/nvidia/lib64 \
+    NVIDIA_VISIBLE_DEVICES=all \
+    NVIDIA_DRIVER_CAPABILITIES=compute,utility
+
+LABEL org.opencontainers.image.source="https://github.com/ursuciprian/qwen4-35b-a3b-dgx-spark" \
+      org.opencontainers.image.title="qwen4-35b-a3b-dgx-spark" \
+      org.opencontainers.image.description="TensorFold native sm_121a runtime for Qwen4-35B-A3B NVFP4 on NVIDIA DGX Spark (carbon-v1)" \
+      org.opencontainers.image.version="v1.0.0" \
+      org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-NVIDIA-Software-License" \
+      qwen4.tf_upstream_commit="c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0" \
+      qwen4.tf_patched_commit="41561eaaa" \
+      qwen4.xgrammar_commit="97787376faee5ed8466cfad57c99855e4ce2f6aa"

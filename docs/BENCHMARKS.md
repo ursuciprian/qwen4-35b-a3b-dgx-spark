@@ -4,7 +4,7 @@ All benchmark arms were measured on **2026-12-07** on an idle single-tenant **NV
 
 - **Checkpoint:** `RadixArk/Qwen4-35B-A3B-NVFP4` @ `7d83fac3c8f038eebf69d6373e332853fb5001a7` (Apache-2.0)
 - **Control (`ctrl-p6-mtp`):** `zigtf-qwen4:c05d9ff3-p6` (`sha256:b20d3b56c8f7...`), `--context 262144 --prompt-cache-gib 0 --parallel 32`, `TABLE_WARM=1 GATHER_EARLY=1 ATTN_LANES=1 KV_PAGES=4096`
-- **Candidate (`carbon-v1-*`):** `zigtf-qwen4:carbon-v1` (`sha256:c40e86f58eb8...`, tree `41561eaaa`), exact recipe `env:` (`MXFP8_TC=1`, `MOE_FP4_TC=1`, `QSA_TC=1`, `HC_Q8_FUSE=1`, `ROUTER_FAST=1`, `MOE_PDL=1`, `HEAD2_COMPACT=1`, `DENSE_Q8=3`, `CHUNK_SOLO=8192`, `PREFILL_MTP_LEAN=1`, etc.), `--context 262144 --prompt-cache-gib 0 --parallel 32`
+- **Candidate (`carbon-v1-*` / shipped `v1.0.0`):** `zigtf-qwen4:carbon-v1` (`sha256:c40e86f58eb8...`, tree `41561eaaa`), repackaged bit-identically (`tensorfold-native` `sha256:f765f811...`, `libtfgrammar.so` `sha256:9b3e33f8...`) as slim runtime `ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.0.0` (`sha256:fff5a15d6e19...`, `259.1 MB` compressed / `887 MB` unpacked); exact recipe `env:` (`MXFP8_TC=1`, `MOE_FP4_TC=1`, `QSA_TC=1`, `HC_Q8_FUSE=1`, `ROUTER_FAST=1`, `MOE_PDL=1`, `HEAD2_COMPACT=1`, `DENSE_Q8=3`, `CHUNK_SOLO=8192`, `PREFILL_MTP_LEAN=1`, etc.), `--context 262144 --prompt-cache-gib 0 --parallel 32`
   - `carbon-v1-mtp`: default Apache-2.0 built-in MTP head
   - `carbon-v1-plain`: `--no-drafts`
   - `carbon-v1-df2`: optional local `--drafter RadixArk/Qwen4-35B-A3B-Dflash2` (`cb9d9b21`) + `TF_DFLASH_GRAPH=1 TF_Q35_DFLASH_ABSORB_BATCH=1`
