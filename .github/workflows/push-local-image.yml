@@ -1,0 +1,105 @@
+name: push-local-image
+
+# Pushes a locally built and gated zigtf-qwen4 runtime image from the dgx-spark
+# runner to GHCR without rebuilding. Refuses while a model is serving on port
+# 8000 or a sparkrun container is active. Authenticates using GITHUB_TOKEN.
+on:
+  workflow_dispatch:
+    inputs:
+      local_image:
+        description: "Local image on the runner, e.g. zigtf-qwen4:v1.0.0"
+        required: true
+      expect_commit:
+        description: "Patched TensorFold commit label (qwen4.tf_patched_commit), e.g. 41561eaaa"
+        required: true
+      tags:
+        description: "Space-separated GHCR tags under ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark"
+        required: true
+      force:
+        description: "Overwrite tags that already exist on GHCR"
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  packages: write
+  contents: read
+
+concurrency:
+  group: push-local-image
+  cancel-in-progress: false
+
+jobs:
+  push:
+    runs-on: [self-hosted, dgx-spark]
+    timeout-minutes: 30
+    env:
+      SRC: ${{ github.event.inputs.local_image }}
+      EXPECT: ${{ github.event.inputs.expect_commit }}
+      TAGS: ${{ github.event.inputs.tags }}
+      FORCE: ${{ github.event.inputs.force }}
+    steps:
+      - name: Per-run Docker config
+        run: echo "DOCKER_CONFIG=$RUNNER_TEMP/docker" >> "$GITHUB_ENV"
+
+      - name: Check inputs and image labels
+        run: |
+          set -euf
+          [ -n "$TAGS" ] || { echo "::error::no tags" >&2; exit 1; }
+          for t in $TAGS; do
+            case "$t" in
+              ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:*) ;;
+              *) echo "::error::$t is not a qwen4-35b-a3b-dgx-spark tag" >&2; exit 1 ;;
+            esac
+          done
+          id=$(docker image inspect "$SRC" --format '{{.Id}}')
+          title=$(docker image inspect "$id" --format '{{index .Config.Labels "org.opencontainers.image.title"}}')
+          commit=$(docker image inspect "$id" --format '{{index .Config.Labels "qwen4.tf_patched_commit"}}')
+          [ "$title" = qwen4-35b-a3b-dgx-spark ] || { echo "::error::$SRC title '$title' != qwen4-35b-a3b-dgx-spark" >&2; exit 1; }
+          case "$EXPECT" in ???????*) ;; *) echo "::error::expect_commit needs at least 7 characters" >&2; exit 1 ;; esac
+          case "$commit" in "$EXPECT"*) ;; *) echo "::error::$SRC carries commit $commit, expected $EXPECT" >&2; exit 1 ;; esac
+          echo "IMAGE_ID=$id" >> "$GITHUB_ENV"
+          echo "source $id commit $commit"
+
+      - name: Preflight - refuse while serving
+        run: |
+          set -euf
+          if curl -s -m 5 -o /dev/null -w '%{http_code}' http://localhost:8000/health | grep -q '^200$'; then
+            echo "::error::localhost:8000 is serving a model; refusing." >&2; exit 1
+          fi
+          if docker ps --format '{{.Names}}' | grep -q '^sparkrun'; then
+            echo "::error::a sparkrun container is running; refusing." >&2; exit 1
+          fi
+
+      - name: Docker login
+        env:
+          TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+        run: |
+          mkdir -p "$DOCKER_CONFIG"
+          echo "$TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+
+      - name: Refuse existing tags unless forced
+        run: |
+          set -euf
+          [ "$FORCE" = true ] && exit 0
+          for t in $TAGS; do
+            if docker manifest inspect "$t" > /dev/null 2>&1; then
+              echo "::error::$t already exists on ghcr; set force to overwrite." >&2; exit 1
+            fi
+          done
+
+      - name: Tag and push
+        run: |
+          set -euf
+          for t in $TAGS; do docker tag "$IMAGE_ID" "$t"; done
+          for t in $TAGS; do
+            docker push "$t"
+            [ "$(docker image inspect "$t" --format '{{.Id}}')" = "$IMAGE_ID" ] || { echo "::error::$t no longer points at $IMAGE_ID" >&2; exit 1; }
+          done
+          echo "=== REPO DIGESTS ==="
+          docker image inspect "$IMAGE_ID" --format '{{join .RepoDigests "\n"}}'
+
+      - name: Docker logout
+        if: always() && env.DOCKER_CONFIG != ''
+        run: docker logout ghcr.io || true
