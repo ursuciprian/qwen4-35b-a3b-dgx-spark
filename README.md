@@ -2,35 +2,49 @@
 
 `sparkrun` recipe and native Blackwell (`sm_121a`) CUDA/Zig kernel patch set for running [`RadixArk/Qwen4-35B-A3B-NVFP4`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) on a single NVIDIA DGX Spark (GB10, 48 SMs, 128 GB unified LPDDR5x) with [TensorFold](https://github.com/ashhart/TensorFold) native, built-in MTP speculative decoding, 262,144-token context, and OpenAI-compatible API on port `8000`.
 
-- **Model:** `RadixArk/Qwen4-35B-A3B-NVFP4` @ `7d83fac3c8f038eebf69d6373e332853fb5001a7` (Apache-2.0)
-- **Engine:** `tensorfold-native` 1.3.8 (`c05d9ff3` + `qwen4-base` + `carbon-v1` `41561eaaa`, Apache-2.0)
-- **Image:** `zigtf-qwen4:carbon-v1` (local build, CUDA 13.3 `sm_121a` + `cuda-compat-13.3` + `xgrammar v0.2.8`)
-- **Context / Concurrency:** 262,144 tokens, `--parallel 32`, 16 GiB prompt cache, paged KV (`TF_FLASHNEXT_KV_PAGES=4096`)
+<p align="center">
+  <img alt="build: carbon-v1" src="https://img.shields.io/badge/build-carbon--v1-0969da?style=flat-square">
+  <img alt="hardware: 1x DGX Spark" src="https://img.shields.io/badge/hardware-1%C3%97%20DGX%20Spark-555555?style=flat-square">
+  <img alt="quality gate: passed" src="https://img.shields.io/badge/quality%20gate-passed-2ea44f?style=flat-square">
+  <img alt="license: Apache-2.0" src="https://img.shields.io/badge/license-Apache--2.0-555555?style=flat-square">
+</p>
 
-## Preflight Verification (`carbon-v1` `41561eaaa`)
+## Headline Results (Quality-Gated `carbon-v1`, 1x DGX Spark)
 
-| Check | Result |
-|---|---|
-| Cold Prefill 8K (`8,652` prompt tokens, `CHUNK_SOLO=8192`) | **4,140.3 tok/s** (`2.090 s`) |
-| Cold Prefill 32K (`34,462` prompt tokens, `CHUNK_SOLO=8192`) | **4,097.7 tok/s** (`8.410 s`) |
-| Needle Retrieval `T=0` @ depth 8,000 (`14,976` actual tokens) | **20 / 20 exact** (`0` typo, `0.32 s` TTFT) |
-| Needle Retrieval `T=0` @ depth 32,000 (`59,082` actual tokens) | **20 / 20 exact** (`0` typo, `1.04 s` TTFT) |
+| Metric | `ctrl-p6-mtp` (Baseline) | `carbon-v1-mtp` (Default Recipe) | Delta | `carbon-v1-df2` (Opt-in `--drafter`) |
+|---|---:|---:|---:|---:|
+| **TG `c1` Code (`T=0` / `T=1.0`)** | `74.7` / `72.5 tok/s` | **`100.3` / `96.3 tok/s`** | **+34.2% / +32.7%** | **`140.3` / `129.7 tok/s`** |
+| **TG `c1` Math (`T=0` / `T=0.6`)** | `81.6` / `77.8 tok/s` | **`105.5` / `105.3 tok/s`** | **+29.3% / +35.3%** | **`163.6` / `157.1 tok/s`** |
+| **TG `c1` Prose (`T=0` / `T=1.0`)** | `60.1` / `54.6 tok/s` | **`74.9` / `73.9 tok/s`** | **+24.6% / +35.4%** | `63.2` / `69.5 tok/s` |
+| **TG Aggregate `c8` / `c16` Code (`T=0`)** | `268.4` / `365.5 tok/s` | **`345.6` / `456.0 tok/s`** | **+28.8% / +24.8%** | `296.1` / `320.0 tok/s` |
+| **TG Aggregate `c32` Code / Prose (`T=0`)** | `265.2` / `255.1 tok/s` | **`375.2` / `343.1 tok/s`** | **+41.5% / +34.5%** | `421.1` / `439.4 tok/s` |
+| **Cold Prefill 8K / 32K (`--prompt-cache-gib 0`)** | `4,021` / `3,899 tok/s` | **`4,266` / `4,154 tok/s`** | **+6.1% / +6.5%** | — |
+| **Cold Prefill 131K (`--prompt-cache-gib 0`)** | `3,481 tok/s` (`37.6 s`) | **`3,944 tok/s`** (`33.2 s`) | **+13.3%** | — |
+| **`tool-eval-bench --hardmode` (88 scenarios)** | — | **`92 / 100`** (`>= 88` PASS) | — | — |
+| **`TC-45` (`tool_choice=required`) & `straggler`** | — | **`5/5` (`100%`)**, max ratio **`1.03`** | — | — |
+| **`Retrieval Rule 2` (up to `234,979` actual tok)** | — | **`T=0 120/120`**, **`T=1.0 234/240`** | PASS | — |
 
-*Full Quality Gate (`hardmode`, `TC-45`, `straggler`, Retrieval Rule 2 across `8K..128K`) and 4-arm same-day benchmark tables (`ctrl-p6-mtp` vs `carbon-v1-mtp`, `carbon-v1-plain`, `carbon-v1-df2`) are being executed and will be published in `docs/BENCHMARKS.md`.*
+Full methodology, 4-arm comparison tables (`ctrl-p6-mtp`, `carbon-v1-mtp`, `carbon-v1-plain`, `carbon-v1-df2`), and per-depth retrieval breakdowns: **[docs/BENCHMARKS.md](docs/BENCHMARKS.md)**.
 
 ## Quick Start
 
 Requirements:
 - 1x NVIDIA DGX Spark (GB10, `aarch64`), [`sparkrun`](https://github.com/eugr/sparkrun) >= 0.3.8
 - Locally built `zigtf-qwen4:carbon-v1` image (see [`docker/README.md`](docker/README.md))
-- Pre-fetched checkpoint (`hf download RadixArk/Qwen4-35B-A3B-NVFP4 --revision 7d83fac3c8f038eebf69d6373e332853fb5001a7`)
+- Pre-fetched Apache-2.0 checkpoint:
+
+```sh
+hf download RadixArk/Qwen4-35B-A3B-NVFP4 --revision 7d83fac3c8f038eebf69d6373e332853fb5001a7
+```
+
+Register this repo and start the server:
 
 ```sh
 sparkrun registry add https://github.com/ursuciprian/qwen4-35b-a3b-dgx-spark
 sparkrun run qwen4-35b-a3b-tensorfold-1x-dgx-spark --hosts <spark> --solo
 ```
 
-Wait for readiness on `http://<spark>:8000/health`, then query `http://<spark>:8000/v1/chat/completions` with model `qwen4-35b-a3b` (aliases `RadixArk/Qwen4-35B-A3B-NVFP4` and `qwen4`):
+Wait for readiness on `http://<spark>:8000/health` (~90–102 s on warm disk), then query `http://<spark>:8000/v1/chat/completions` with model `qwen4-35b-a3b` (aliases `RadixArk/Qwen4-35B-A3B-NVFP4` and `qwen4`):
 
 ```sh
 curl -s http://<spark>:8000/v1/chat/completions \
@@ -38,7 +52,9 @@ curl -s http://<spark>:8000/v1/chat/completions \
   -d '{"model":"qwen4-35b-a3b","max_tokens":512,"messages":[{"role":"user","content":"Write a Python function that merges two sorted lists."}]}'
 ```
 
-No API key is enabled by default; keep the endpoint on a trusted network or behind an authenticating proxy.
+- **Sampling:** Use Qwen4's recommended parameters — **Thinking ON:** `temperature=1.0, top_p=0.95, top_k=20, presence_penalty=0.0` (or `temperature=0` for deterministic tool execution); **Thinking OFF:** `temperature=0.7, top_p=0.80, top_k=20, presence_penalty=1.5`.
+- **Optional local DFlash2 drafter:** See [`recipes/README.md`](recipes/README.md) for running `RadixArk/Qwen4-35B-A3B-Dflash2` via `--drafter` (`140.3 tok/s` code `c1`, `163.6 tok/s` math `c1`; kept opt-in because the upstream drafter repo publishes no license and default MTP scales better at `c8..c16`).
+- **Security:** No API key is enabled by default; keep port `8000` on a trusted network or behind an authenticating proxy.
 
 ## `carbon-v1` Kernel & Engine Architecture (`sm_121a`)
 
@@ -55,6 +71,7 @@ All kernel changes live in [`patches/carbon-v1/`](patches/carbon-v1/):
 ## Repository Layout
 
 - `.sparkrun/registry.yaml` — `sparkrun` registry definition
-- `recipes/qwen4-35b-a3b/qwen4-35b-a3b-tensorfold-1x-dgx-spark.yaml` — single-node DGX Spark recipe
+- `recipes/qwen4-35b-a3b/qwen4-35b-a3b-tensorfold-1x-dgx-spark.yaml` — quality-gated single-node DGX Spark recipe
+- `docs/BENCHMARKS.md` — full 4-arm benchmark and Quality Gate report
 - `docker/` — offline CUDA 13.3 builder and runtime Dockerfiles
 - `patches/` — full source patch stack from upstream `c05d9ff3` through `carbon-v1`

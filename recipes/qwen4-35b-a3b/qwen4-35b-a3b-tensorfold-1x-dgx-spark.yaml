@@ -1,5 +1,5 @@
 recipe_version: "2"
-description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on one DGX Spark with TensorFold native carbon-v1 (c05d9ff3 + Qwen4 base + sm_121a native MXFP8/NVFP4 TC prefill, TC QSA indexer, fused PDL HC Q8 decode, single-launch MoE router, compact HEAD2, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, OpenAI-compatible API on port 8000."
+description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on one DGX Spark with TensorFold native carbon-v1 (c05d9ff3 + Qwen4 base + sm_121a native MXFP8/NVFP4 TC prefill, TC QSA indexer, fused PDL HC Q8 decode, single-launch MoE router, compact HEAD2, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, quality-gated (hardmode 92/100, TC-45 5/5, straggler max/median 1.03, Retrieval Rule 2 T=0 120/120 & T=1.0 234/240 to 235K tokens), OpenAI-compatible API on port 8000."
 
 model: RadixArk/Qwen4-35B-A3B-NVFP4
 model_revision: 7d83fac3c8f038eebf69d6373e332853fb5001a7
