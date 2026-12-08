@@ -2,9 +2,9 @@
 <text x="0.0" y="16.0" font-size="15" font-weight="600" fill="#191919" text-anchor="start">Combined output across concurrent requests, tokens per second</text>
 <text x="0.0" y="36.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Code workload, median of 3 runs, greedy decoding, 512 output tokens per request.</text>
 <rect x="0" y="53" width="10" height="10" rx="2" fill="#257de0"/>
-<text x="16.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.0.0</text>
+<text x="16.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.1.0</text>
 <rect x="82" y="53" width="10" height="10" rx="2" fill="#f47230"/>
-<text x="98.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.0.0 with opt-in drafter</text>
+<text x="98.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.1.0 with opt-in drafter</text>
 <rect x="304" y="53" width="10" height="10" rx="2" fill="#9a9a9a"/>
 <text x="320.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Previous build</text>
 <line x1="48" y1="324.0" x2="645" y2="324.0" stroke="#c2c2c2"/>
@@ -32,19 +32,19 @@
 <circle cx="525.6" cy="148.6" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
 <circle cx="645.0" cy="196.7" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
 <text x="657.0" y="200.7" font-size="12" font-weight="400" fill="#666666" text-anchor="start">265  Previous build</text>
-<polyline points="48.0,257.9 286.8,184.5 406.2,181.9 525.6,170.4 645.0,121.9" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="48.0" cy="257.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="286.8" cy="184.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="406.2" cy="181.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="525.6" cy="170.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="645.0" cy="121.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="657.0" y="125.9" font-size="12" font-weight="400" fill="#666666" text-anchor="start">421  v1.0.0 with opt-in drafter</text>
-<polyline points="48.0,276.4 286.8,206.7 406.2,158.1 525.6,105.1 645.0,143.9" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="48.0" cy="276.4" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="286.8" cy="206.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="406.2" cy="158.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="525.6" cy="105.1" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="645.0" cy="143.9" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="657.0" y="147.9" font-size="12" font-weight="600" fill="#191919" text-anchor="start">375  v1.0.0</text>
-<text x="525.6" y="93.1" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">456</text>
+<polyline points="48.0,259.0 286.8,192.0 406.2,190.8 525.6,173.9 645.0,130.1" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="48.0" cy="259.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="286.8" cy="192.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="406.2" cy="190.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="525.6" cy="173.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="645.0" cy="130.1" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="657.0" y="124.1" font-size="12" font-weight="400" fill="#666666" text-anchor="start">404  v1.1.0 with opt-in drafter</text>
+<polyline points="48.0,277.5 286.8,210.6 406.2,164.0 525.6,111.5 645.0,131.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="48.0" cy="277.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="286.8" cy="210.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="406.2" cy="164.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="525.6" cy="111.5" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="645.0" cy="131.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="657.0" y="143.7" font-size="12" font-weight="600" fill="#191919" text-anchor="start">401  v1.1.0</text>
+<text x="525.6" y="99.5" font-size="12" font-weight="600" fill="#191919" text-anchor="middle">443</text>
 </svg>

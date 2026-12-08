@@ -1,4 +1,4 @@
-# TensorFold Patch Series (`carbon-v1`)
+# TensorFold Patch Series (`carbon-v1` & `carbon-v2`)
 
 Applied on top of upstream [ashhart/TensorFold](https://github.com/ashhart/TensorFold) commit `c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0`.
 
@@ -32,3 +32,18 @@ Native Blackwell `sm_121a` decode and prefill kernel optimizations for DGX Spark
    - Routes `cuda_shared_split.zig` through `nativeMatmul`
 3. `0003-flashnext_mxfp8_tc-fix-m16n8k32-SFA-lane-mapping-for.patch`
    - Fixes `mxf8f6f4.block_scale.scale_vec::1X.m16n8k32` `SFA` lane mapping so `r_hi` rows read their scale from `t == 1` (`lane % 4 == 1`) byte 0 instead of `s_hi << 8` on `t == 0`, restoring cosine similarity from `0.31–0.52` to `0.99964` across all Qwen4 GEMM shapes
+
+## `carbon-v2/`
+
+Boot-time, high-concurrency MTP, and prefill/graph-cache refinements (`41561eaaa..0c2bea59c`):
+
+1. `0001-flashnext-fast-LUT-dense-q8-boot-greedy-GPU-top-k-ad.patch` (`f674ffe47`)
+   - Fast 64 KB BF16-to-FP32 LUT + row-major `dense-q8` MXFP8 boot quantization (`3.3x` faster cold boot: `93–102 s` down to `24–33 s`)
+   - Greedy/mixed GPU top-k sampling (`cuda_device_draw.zig`)
+   - Adaptive high-concurrency MTP throttling via `TF_FLASHNEXT_MTP_MAX_LANES` and `>16`-lane chunked MTP batching (`c32` aggregate throughput `+6.8%` to `+25.3%` over `v1.0.0`)
+   - Cold prefill HC + MXFP8 quantization path refinements (`+2.5%` to `+2.7%` cold prefill over `v1.0.0`)
+2. `0002-flashnext-restore-late-log-cadence-and-isolate-decod.patch` (`a91703bc4`)
+   - Restores late-log cadence and isolates the decode path from prefill HC Q8 fusion
+3. `0003-flashnext-preserve-captured-CUDA-graphs-on-seen-set-.patch` (`0c2bea59c`)
+   - Preserves captured `c.map` CUDA graphs when clearing `c.seen` at `4 * max_graphs` (`cuda_window_graph.zig`)
+   - Skips `HeadManyKey` CUDA graph capture on heterogeneous `> 8`-lane absorb passes (`cuda_mtp_pieces.zig`) to prevent graph re-capture thrashing

@@ -18,24 +18,24 @@ THEMES = {
                  border="#3a3a3a", new="#338ced", opt="#e76624", base="#7a7a7a"),
 }
 
-NAMES = {"new": "v1.0.0", "base": "Previous build", "opt": "v1.0.0 with opt-in drafter"}
+NAMES = {"new": "v1.1.0", "base": "Previous build", "opt": "v1.1.0 with opt-in drafter"}
 
 TILES = [
-    ("Code, one stream", "100 tok/s", "75 on the previous build"),
-    ("Code, 16 streams combined", "456 tok/s", "366 on the previous build"),
-    ("Cold prefill, 131K-token prompt", "3,944 tok/s", "33 s for the whole prompt"),
-    ("tool-eval-bench hardmode", "92 / 100", "pass bar is 88"),
+    ("Code, one stream", "98 tok/s", "75 on the previous build"),
+    ("Code, 16 streams combined", "443 tok/s", "401 at 32 (was 375 in v1.0)"),
+    ("Cold prefill, 131K-token prompt", "4,044 tok/s", "32 s · 4,144 without drafts"),
+    ("tool-eval-bench hardmode", "90 / 100", "pass bar 88 · 31 s boot"),
 ]
 
-DECODE_C1 = [("Code", 74.7, 100.3), ("Math", 81.6, 105.5), ("Prose", 60.1, 74.9)]
+DECODE_C1 = [("Code", 74.7, 97.9), ("Math", 81.6, 103.0), ("Prose", 60.1, 74.0)]
 
-PREFILL = [("2K tokens", 4206.4, 4368.9), ("8K tokens", 4021.2, 4266.4),
-           ("32K tokens", 3898.7, 4153.9), ("131K tokens", 3481.2, 3943.8)]
+PREFILL = [("2K tokens", 4206.4, 4417.1), ("8K tokens", 4021.2, 4308.4),
+           ("32K tokens", 3898.7, 4267.6), ("131K tokens", 3481.2, 4043.7)]
 
 CONC = [1, 4, 8, 16, 32]
 CODE_AGG = {"base": [74.0, 188.5, 268.4, 365.5, 265.2],
-            "new": [99.2, 244.3, 345.6, 456.0, 375.2],
-            "opt": [137.7, 290.7, 296.1, 320.0, 421.1]}
+            "new": [96.8, 236.3, 333.3, 442.7, 400.7],
+            "opt": [135.4, 275.0, 277.5, 312.7, 403.9]}
 
 
 def text(x, y, s, fill, size=12, anchor="start", weight=400):
@@ -120,10 +120,11 @@ def lines(t, y0, title, subtitle):
         for x, y in pts:
             out.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4" fill="{t[k]}" stroke="{t["surface"]}" stroke-width="2"/>')
         x, y = pts[-1]
-        out.append(text(x + 12, y + 4, f"{CODE_AGG[k][-1]:.0f}  {NAMES[k]}", t["ink"] if k == "new" else t["ink2"], 12,
+        dy = {"opt": -6, "new": 12, "base": 4}[k]
+        out.append(text(x + 12, y + dy, f"{CODE_AGG[k][-1]:.0f}  {NAMES[k]}", t["ink"] if k == "new" else t["ink2"], 12,
                         weight=600 if k == "new" else 400))
     x, y = sx(16), sy(CODE_AGG["new"][3])
-    out.append(text(x, y - 12, "456", t["ink"], 12, "middle", 600))
+    out.append(text(x, y - 12, f"{CODE_AGG['new'][3]:.0f}", t["ink"], 12, "middle", 600))
     return out, bottom + 52
 
 
@@ -140,7 +141,7 @@ def main():
         chart, end = hbars(t, y + 28, "Single-stream decode speed, tokens per second",
                            "Median of 3 runs, greedy decoding, thinking off. Longer bars are faster.",
                            DECODE_C1, 120, [0, 20, 40, 60, 80, 100, 120])
-        (OUT / f"hero-{mode}.svg").write_text(svg(body + chart, end, "Headline results for v1.0.0 on one DGX Spark"))
+        (OUT / f"hero-{mode}.svg").write_text(svg(body + chart, end, "Headline results for v1.1.0 on one DGX Spark"))
 
         chart, end = lines(t, 0, "Combined output across concurrent requests, tokens per second",
                            "Code workload, median of 3 runs, greedy decoding, 512 output tokens per request.")

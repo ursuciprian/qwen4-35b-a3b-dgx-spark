@@ -2,7 +2,7 @@
 <text x="0.0" y="16.0" font-size="15" font-weight="600" fill="#efefef" text-anchor="start">Cold prefill speed by prompt size, tokens per second</text>
 <text x="0.0" y="36.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Median of 3 runs, prompt cache off, one request at a time.</text>
 <rect x="0" y="53" width="10" height="10" rx="2" fill="#338ced"/>
-<text x="16.0" y="62.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">v1.0.0</text>
+<text x="16.0" y="62.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">v1.1.0</text>
 <rect x="82" y="53" width="10" height="10" rx="2" fill="#7a7a7a"/>
 <text x="98.0" y="62.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">Previous build</text>
 <line x1="110.0" y1="80" x2="110.0" y2="280" stroke="#303030"/>
@@ -18,23 +18,23 @@
 <line x1="790.0" y1="80" x2="790.0" y2="280" stroke="#303030"/>
 <text x="790.0" y="296.0" font-size="11" font-weight="400" fill="#9c9c9c" text-anchor="middle">5,000</text>
 <text x="98.0" y="109.0" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">2K tokens</text>
-<path d="M110,88.0 h590.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-590.2 z" fill="#338ced"/>
-<text x="710.2" y="100.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">4,369</text>
+<path d="M110,88.0 h596.7 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-596.7 z" fill="#338ced"/>
+<text x="716.7" y="100.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">4,417</text>
 <path d="M110,106.0 h568.1 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-568.1 z" fill="#7a7a7a"/>
 <text x="688.1" y="118.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">4,206</text>
 <text x="98.0" y="159.0" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">8K tokens</text>
-<path d="M110,138.0 h576.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-576.2 z" fill="#338ced"/>
-<text x="696.2" y="150.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">4,266</text>
+<path d="M110,138.0 h581.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-581.9 z" fill="#338ced"/>
+<text x="701.9" y="150.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">4,308</text>
 <path d="M110,156.0 h542.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-542.9 z" fill="#7a7a7a"/>
 <text x="662.9" y="168.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">4,021</text>
 <text x="98.0" y="209.0" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">32K tokens</text>
-<path d="M110,188.0 h560.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-560.9 z" fill="#338ced"/>
-<text x="680.9" y="200.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">4,154</text>
+<path d="M110,188.0 h576.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-576.4 z" fill="#338ced"/>
+<text x="696.4" y="200.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">4,268</text>
 <path d="M110,206.0 h526.2 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-526.2 z" fill="#7a7a7a"/>
 <text x="646.2" y="218.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">3,899</text>
 <text x="98.0" y="259.0" font-size="13" font-weight="400" fill="#efefef" text-anchor="end">131K tokens</text>
-<path d="M110,238.0 h532.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-532.4 z" fill="#338ced"/>
-<text x="652.4" y="250.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">3,944</text>
+<path d="M110,238.0 h545.9 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-545.9 z" fill="#338ced"/>
+<text x="665.9" y="250.0" font-size="12" font-weight="600" fill="#efefef" text-anchor="start">4,044</text>
 <path d="M110,256.0 h469.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-469.4 z" fill="#7a7a7a"/>
 <text x="589.4" y="268.0" font-size="12" font-weight="400" fill="#9c9c9c" text-anchor="start">3,481</text>
 <line x1="110" y1="80" x2="110" y2="280" stroke="#474747"/>
