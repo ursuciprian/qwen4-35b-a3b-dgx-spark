@@ -1,3 +1,7 @@
+<p align="center">
+  <img alt="Qwen4-35B-A3B NVFP4 on 2x NVIDIA DGX Spark — TensorFold Native sm_121a, Dual-Rail RoCEv2 RDMA, 119 tok/s c1, 565 tok/s c32, 4,720 tok/s PP" src="docs/img/banner.png" width="100%">
+</p>
+
 # Qwen4-35B-A3B NVFP4 on 1x or 2x NVIDIA DGX Spark
 
 Run [`RadixArk/Qwen4-35B-A3B-NVFP4`](https://huggingface.co/RadixArk/Qwen4-35B-A3B-NVFP4) across **two NVIDIA DGX Sparks (`TP=2` over dual-rail 200 GbE ConnectX-7 RoCEv2 RDMA)** or on **one DGX Spark (`TP=1`)** with one [`sparkrun`](https://github.com/eugr/sparkrun) command. Both recipes share a single unified `1.14 GB` runtime image built from [TensorFold](https://github.com/ashhart/TensorFold) plus the `carbon-v1`, `carbon-v2`, `carbon-v3`, and `carbon-v4` kernel patch sets for GB10 (`sm_121a`). It serves an OpenAI-compatible API on port `8000` with a 262,144-token context, a 16 GiB radix prefix cache, `xgrammar` structured/tool output, and the model's built-in MTP speculative decoding.
