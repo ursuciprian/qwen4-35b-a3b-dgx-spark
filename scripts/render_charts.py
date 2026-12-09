@@ -18,24 +18,24 @@ THEMES = {
                  border="#3a3a3a", new="#338ced", opt="#e76624", base="#7a7a7a"),
 }
 
-NAMES = {"new": "v1.2.0 (2x Spark TP=2)", "opt": "v1.1.0 (1x Spark)", "base": "Previous build (1x p6)"}
+NAMES = {"new": "v1.3.0 (2x Spark TP=2)", "opt": "v1.2.0 (2x Spark TP=2)", "base": "Previous build (1x p6)"}
 
 TILES = [
-    ("Code, one stream (2x TP=2)", "113 tok/s", "98 on 1x v1.1 · 75 on p6"),
-    ("Code, 32 streams combined", "479 tok/s", "401 on 1x v1.1 · 265 on p6"),
-    ("Cold prefill, 131K prompt", "4,378 tok/s", "29.9 s · 4,441 plain"),
+    ("Code, one stream (2x TP=2)", "119 tok/s", "113 on v1.2 · 75 on p6"),
+    ("Code, 32 streams combined", "565 tok/s", "479 on v1.2 · 265 on p6"),
+    ("Cold prefill, 131K prompt", "4,485 tok/s", "29.2 s · 4,543 plain"),
     ("tool-eval-bench hardmode", "91 / 100", "bar 88 · 71+ GB free/node"),
 ]
 
-DECODE_C1 = [("Code", 74.7, 97.9, 112.9), ("Math", 81.6, 103.0, 122.5), ("Prose", 60.1, 74.0, 81.4)]
+DECODE_C1 = [("Code", 74.7, 112.9, 119.0), ("Math", 81.6, 122.5, 127.4), ("Prose", 60.1, 81.4, 93.9)]
 
-PREFILL = [("2K tokens", 4206.4, 4417.1, 4621.6), ("8K tokens", 4021.2, 4308.4, 4597.9),
-           ("32K tokens", 3898.7, 4267.6, 4580.5), ("131K tokens", 3481.2, 4043.7, 4378.3)]
+PREFILL = [("2K tokens", 4206.4, 4621.6, 4621.2), ("8K tokens", 4021.2, 4597.9, 4719.6),
+           ("32K tokens", 3898.7, 4580.5, 4639.6), ("131K tokens", 3481.2, 4378.3, 4484.8)]
 
 CONC = [1, 4, 8, 16, 32]
 CODE_AGG = {"base": [74.0, 188.5, 268.4, 365.5, 265.2],
-            "opt": [96.8, 236.3, 333.3, 442.7, 400.7],
-            "new": [111.8, 267.8, 356.5, 446.0, 479.0]}
+            "opt": [111.8, 267.8, 356.5, 446.0, 479.0],
+            "new": [117.6, 291.1, 406.7, 533.7, 564.7]}
 
 
 def text(x, y, s, fill, size=12, anchor="start", weight=400):
@@ -100,14 +100,14 @@ def tiles(t):
 
 def lines(t, y0, title, subtitle):
     left, right, top, h = 48, W - 220, y0 + 84, 250
-    ymax, bottom = 520, y0 + 84 + 250
+    ymax, bottom = 620, y0 + 84 + 250
     xs = {1: 0, 4: 2, 8: 3, 16: 4, 32: 5}
     sx = lambda c: left + (right - left) * xs[c] / 5
     sy = lambda v: bottom - h * v / ymax
     out = [text(0, y0 + 16, title, t["ink"], 15, weight=600),
            text(0, y0 + 36, subtitle, t["ink2"])]
     out += legend(t, 0, y0 + 62, ["new", "opt", "base"])
-    for v in range(0, 501, 100):
+    for v in range(0, 601, 100):
         out.append(f'<line x1="{left}" y1="{sy(v):.1f}" x2="{right}" y2="{sy(v):.1f}" stroke="{t["axis"] if v == 0 else t["grid"]}"/>')
         out.append(text(left - 8, sy(v) + 4, str(v), t["ink2"], 11, "end"))
     for c in CONC:
@@ -139,7 +139,7 @@ def main():
         chart, end = hbars3(t, y + 28, "Single-stream decode speed, tokens per second",
                             "Median of 3 runs, greedy decoding, thinking off. Longer bars are faster.",
                             DECODE_C1, 140, [0, 20, 40, 60, 80, 100, 120, 140])
-        (OUT / f"hero-{mode}.svg").write_text(svg(body + chart, end, "Headline results for v1.2.0 on 2x DGX Spark TP=2 vs 1x"))
+        (OUT / f"hero-{mode}.svg").write_text(svg(body + chart, end, "Headline results for v1.3.0 on 2x DGX Spark TP=2 vs v1.2.0 and 1x"))
 
         chart, end = lines(t, 0, "Combined output across concurrent requests, tokens per second",
                            "Code workload, median of 3 runs, greedy decoding, 512 output tokens per request.")

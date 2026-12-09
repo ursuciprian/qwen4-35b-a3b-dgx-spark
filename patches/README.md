@@ -1,4 +1,4 @@
-# TensorFold Patch Series (`carbon-v1`, `carbon-v2` & `carbon-v3`)
+# TensorFold Patch Series (`carbon-v1`, `carbon-v2`, `carbon-v3` & `carbon-v4`)
 
 Applied on top of upstream [ashhart/TensorFold](https://github.com/ashhart/TensorFold) commit `c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0`.
 
@@ -60,3 +60,12 @@ Boot-time, high-concurrency MTP, and prefill/graph-cache refinements (`41561eaaa
      - Direct BF16 `ncclAllReduce` (`Collective.sumBf16`, `fn_moe_sum_bf16`, vectorized `fn_bf16_to_f32`) for `n >= 32`, halving RoCEv2 wire bytes (`18.96 GB -> 9.48 GB` on 32K prefill).
      - Side-stream `shared_expert` overlap on both ranks (`cuda_batch_side.zig`), single-launch `ROUTER_FAST` with `(EP_FIRST, EP_COUNT)` (`route_rows.cu`), templated `GDN_LANES32` `_h8` kernels (`flashnext_gdn_lanes.cuh`), rank-1 `projectHead` skip (`cuda_batch_head.zig`), and `TP=2` GPU `DEVICE_DRAW` + `HEAD2_COMPACT` + rank-1 `roundTo(..., false)` (`cuda_lanes.zig`, `cuda_rank_engine.zig`).
      - Paged KV pool (`TF_FLASHNEXT_KV_PAGES=4096`) enabled on `TP=2` with per-rank `Heads.half` seq/draft sizing (`cuda_lanes_load.zig`, `cuda_pages.zig`, `cuda_snap.zig`, `cuda_kv_lanes.zig`, `cuda_mtp_draft.zig`), holding model memory to `17.97 GiB` per Spark and supporting `--parallel 32 --context 262144 --prompt-cache-gib 16`.
+
+## `carbon-v4/`
+
+Direct dual-rail RoCEv2 RDMA Verbs collectives, fused BF16 Hyper-Connection writeback across all `n >= 1`, and batched multi-stream `.keep_many` rollback (`8c6de199f..2135bbf43`, 24 files, `+361/-30` lines):
+
+1. `0001-carbon-v4-dual-rail-RoCEv2-RDMA-collectives-fused-BF.patch` (`2135bbf43`)
+   - **Direct dual-rail RoCEv2 RDMA Verbs (`RoCEnante`, `roce_gather.cu`, `roce.zig`, `roce_launch.zig`, `cuda_collective.zig`, `cuda_rank_engine.zig`):** Adds `roce_sum_bf16` (`MODE == 2`) and `roce_sum_f32` (`MODE == 3`) with `initAny` and `roce_max_bytes = 1 MiB`, striping RDMA writes across both active ConnectX-7 HCAs (`rocep1s0f1` + `roceP2p1s0f1`, 2 stripes/peer) to bypass NCCL launch latency on small and medium AllReduces.
+   - **Fused BF16 HC writeback across all `n >= 1` (`flashnext_hc.cu`, `cuda_glue.zig`, `cuda_batch*.zig`, `cuda_dense_split.zig`, `cuda_split_lane.zig`, `cuda_moe_native.zig`):** Adds `fn_hc_writeback_bf16`, `fn_hc_writeback_norm_bf16`, and `fn_hc_writeback_norm_bf16_q8` (`MODE == 5`), eliminating the `n >= 32` threshold and all 80 `fn_bf16_to_f32` unpacks so decode collectives also halve wire bytes.
+   - **Batched multi-stream `.keep_many` rollback (`cuda_rank_wire.zig`, `cuda_rank_engine.zig`, `cuda_lanes*.zig`, `cuda_mtp_ops.zig`, `cuda_mtp_roll.zig`):** Collapses up to 32 serialized GPU stream syncs and TCP round-trips per decode step into a single `.keep_many` RPC (`rollbackEager`).

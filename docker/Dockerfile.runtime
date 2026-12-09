@@ -27,9 +27,9 @@ ENV PATH=/opt/tf/bin:/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bi
 
 LABEL org.opencontainers.image.source="https://github.com/ursuciprian/qwen4-35b-a3b-dgx-spark" \
       org.opencontainers.image.title="qwen4-35b-a3b-dgx-spark" \
-      org.opencontainers.image.description="TensorFold native sm_121a runtime for Qwen4-35B-A3B NVFP4 on 1x or 2x NVIDIA DGX Spark (carbon-v3, TP=2 RoCEv2)" \
-      org.opencontainers.image.version="v1.2.0" \
+      org.opencontainers.image.description="TensorFold native sm_121a runtime for Qwen4-35B-A3B NVFP4 on 1x or 2x NVIDIA DGX Spark (carbon-v4, TP=2 dual-rail RoCEv2 RDMA)" \
+      org.opencontainers.image.version="v1.3.0" \
       org.opencontainers.image.licenses="Apache-2.0 AND LicenseRef-NVIDIA-Software-License" \
       qwen4.tf_upstream_commit="c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0" \
-      qwen4.tf_patched_commit="8c6de199f" \
+      qwen4.tf_patched_commit="2135bbf43" \
       qwen4.xgrammar_commit="97787376faee5ed8466cfad57c99855e4ce2f6aa"

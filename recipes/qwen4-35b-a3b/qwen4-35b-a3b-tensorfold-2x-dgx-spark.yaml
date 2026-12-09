@@ -1,31 +1,32 @@
-# Release: v1.2.0 (2026-12-09)
-# Qwen4-35B-A3B NVFP4 on two NVIDIA DGX Sparks (GB10, sm_121a) with TensorFold native (carbon-v3, TP=2 over 200 GbE RoCEv2).
+# Release: v1.3.0 (2026-12-09)
+# Qwen4-35B-A3B NVFP4 on two NVIDIA DGX Sparks (GB10, sm_121a) with TensorFold native (carbon-v4, TP=2 over dual-rail 200 GbE RoCEv2 RDMA).
 #
-# Image: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.2.0 (1.14 GB unpacked, unified 1x & 2x runtime)
-#   Image ID:        sha256:943319d0e0644737bed7bcdda007538a3fae9125ff9a9773d1c8bdfc079b1ab8
-#   tensorfold-native (8c6de199f): sha256:e60fdcff1f3df30a18bb982a30d0a6bb01a87a9974bb56413155ee09ca1a8ac4
+# Image: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.3.0 (1.14 GB unpacked, unified 1x & 2x runtime)
+#   Manifest Digest: sha256:f4242dde63ef04ba5bc21761be137c94510884bb6456c5ebb2f0aa0d854af4e6
+#   Image ID:        sha256:4b500afe3edf19144bf416b29e4dc2567a2582d6cb11cf7086a42716a6506848
+#   tensorfold-native (2135bbf43): sha256:ec67b4cbc7b6987b91128634fef6c4ca4216267dc3edbeb30a8e3a9b0d76bb04
 #   sparkrun-serve:                sha256:a8324091a97eebf26914384e518c57d0971c7eba46c635568523360b614a801c
 #   libtfgrammar.so (xgrammar v0.2.8 97787376 + dlpack bbd2f4d3):
 #                    sha256:9b3e33f8baa810427548ebc04ac80f9ef98e7281298e6df8410d9d0e84c88b31
 #   cuda-compat-13.3 (610.43.02 from nvcr.io/nvidia/pytorch:26.07-py3): md5:5f38b4ba53bff882bf86baaecb6f3c29
 #   NCCL 2.30.7 + rdma-core (libibverbs 1.16.63, libmlx5 1.27.63, mlx5.driver) + libnl-3/libnl-route-3
 #
-# Benchmark vs 1x v1.1.0 & ctrl-p6-mtp (2x DGX Spark over 200 GbE CX-7 RoCEv2, 2026-12-09, --prompt-cache-gib 0 --parallel 32, median of 3):
-#   - Decode code c1/c4/c8/c16/c32 (T=0, agg): 111.8 / 267.8 / 356.5 / 446.0 / 479.0 tok/s (c1 req 112.9, +15.3% vs v1.1.0; c32 +19.5% vs v1.1.0, +80.6% vs p6)
-#   - Decode code c1/c4/c8/c32 (T=1.0 card, agg): 102.7 / 243.0 / 319.7 / 429.4 tok/s (c1 req 103.5)
-#   - Decode prose c1/c4/c8/c16 (T=0, agg): 80.9 / 214.4 / 291.4 / 377.3 tok/s (c1 req 81.4)
-#   - Decode math c1 (T=0 / T=0.6, req / agg): 122.5 / 118.5 and 118.6 / 114.3 tok/s (+18.9% / +15.3% req vs v1.1.0)
-#   - Plain (--no-drafts) code c4/c8/c16: 182.9 / 282.1 / 392.7 tok/s (+25% to +28% vs 1x plain)
-#   - Cold prefill 2K/8K/32K/131K (MTP): 4,622 / 4,598 / 4,581 / 4,378 tok/s (131K in 29.95 s, +4.6% to +8.3% vs v1.1.0)
-#   - Cold prefill 2K/8K/32K/131K (--no-drafts): 4,732 / 4,732 / 4,663 / 4,441 tok/s (131K in 29.49 s, +5.1% to +7.2% vs v1.1.0)
+# Benchmark vs 2x v1.2.0, 1x v1.1.0 & ctrl-p6-mtp (2x DGX Spark over dual-rail 200 GbE CX-7 RoCEv2, 2026-12-09, --prompt-cache-gib 0 --parallel 32, median of 3):
+#   - Decode code c1/c4/c8/c16/c32 (T=0, agg): 117.6 / 291.1 / 406.7 / 533.7 / 564.7 tok/s (c1 req 119.0, +5.4% vs v1.2.0, +21.6% vs 1x v1.1.0; c16 +19.7% vs v1.2.0; c32 +17.9% vs v1.2.0, +112.9% vs p6)
+#   - Decode code c1/c4/c8/c16/c32 (T=1.0 card, agg): 114.2 / 270.6 / 370.0 / 484.0 / 499.6 tok/s (c1 req 115.6, +11.7% vs v1.2.0)
+#   - Decode prose c1/c4/c8/c16/c32 (T=0, agg): 93.0 / 237.0 / 333.7 / 459.1 / 475.5 tok/s (c1 req 93.9, +15.4% vs v1.2.0; c16 +21.7%; c32 +21.3%)
+#   - Decode math c1 (T=0 / T=0.6, req / agg): 127.4 / 121.5 and 121.5 / 116.9 tok/s (c8 T=0: 59.1 / 328.2, +14.7% vs v1.2.0)
+#   - Plain (--no-drafts) code c1/c4/c8/c16/c32 (T=1.0, agg): 67.6 / 193.1 / 295.1 / 417.6 / 453.1 tok/s (c1 T=0 req 68.6, +24.3% vs v1.2.0 plain)
+#   - Cold prefill 2K/8K/32K/131K (MTP): 4,621 / 4,720 / 4,640 / 4,485 tok/s (131K in 29.22 s, +2.4% at 131K vs v1.2.0, +10.9% vs 1x v1.1.0)
+#   - Cold prefill 2K/8K/32K/131K (--no-drafts): 4,683 / 4,793 / 4,756 / 4,543 tok/s (131K in 28.84 s, +2.3% at 131K vs v1.2.0 plain)
 #
 # Full Quality Gate (dgx-01 + dgx-02, 2026-12-09, --prompt-cache-gib 16 --parallel 32):
-#   - Boot to /health 200: 69 s (17.97 GiB model/rank, 16.0 GiB prompt cache verified)
-#   - tool-eval-bench --hardmode (88 scenarios): 91/100 (160/176 pts, responsiveness 77/100, median turn 1.4 s; pass >= 88)
-#   - TC-45 (tool_choice=required, 5 trials): 5/5 (2.0 +/- 0.0, Pass@5 100.0%, Pass^5 100.0%, 43 ms TTFT)
+#   - Boot to /health 200: 69 s (17.97 GiB model/rank, 16.0 GiB prompt cache verified, RoCE 2 HCAs x 2 stripes/peer)
+#   - tool-eval-bench --hardmode (88 scenarios): 91/100 (161/176 pts, responsiveness 78/100, median turn 1.3 s; pass >= 88)
+#   - TC-45 (tool_choice=required, 5 trials): 5/5 (2.0 +/- 0.0, Pass@5 100.0%, Pass^5 100.0%, 39 ms TTFT)
 #   - straggler (c5..c16 x 3 rounds): worst wall max/median 1.02 (pass <= 1.05, 0 preemptions, 0.00 s queue)
-#   - Retrieval Rule 2 (8K..128K, up to 234,979 actual tokens): T=0 120/120 exact, T=1.0 238/240 (PASS)
-#   - Lowest MemAvailable: 71,329 MB (dgx-01) / 78,051 MB (dgx-02); 0 HTTP 5xx; 0 U+FFFD
+#   - Retrieval Rule 2 (8K..128K, up to 234,979 actual tokens): T=0 120/120 exact, T=1.0 239/240 (PASS)
+#   - Lowest MemAvailable: 71,840 MB (dgx-01) / 78,227 MB (dgx-02); 0 HTTP 5xx; 0 U+FFFD
 #
 # Run:
 #   sparkrun registry add https://github.com/ursuciprian/qwen4-35b-a3b-dgx-spark
@@ -33,21 +34,22 @@
 
 recipe_version: "2"
 builder: docker-pull
-description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on two DGX Sparks (TP=2 over 200 GbE ConnectX-7 RoCEv2) with TensorFold native carbon-v3 (sm_121a prefill fusions, sharded MXFP8 DENSE_Q8=3, 80-collective BF16 AllReduce TP=2 fast path, paged KV pool, GPU DEVICE_DRAW/HEAD2_COMPACT, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, quality-gated v1.2.0 (hardmode 91/100, TC-45 5/5 at 43 ms TTFT, straggler 1.02, Retrieval Rule 2 T=0 120/120 & T=1.0 238/240 to 235K tokens, 71+ GB MemAvailable/Spark), OpenAI-compatible API on port 8000."
+description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on two DGX Sparks (TP=2 over dual-rail 200 GbE ConnectX-7 RoCEv2) with TensorFold native carbon-v4 (direct dual-rail RoCEv2 RDMA collectives, fused BF16 HC writeback across all n >= 1, batched multi-stream keep_many rollback, sm_121a prefill fusions, sharded MXFP8 DENSE_Q8=3, paged KV pool, GPU DEVICE_DRAW/HEAD2_COMPACT, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, quality-gated v1.3.0 (hardmode 91/100, TC-45 5/5 at 39 ms TTFT, straggler 1.02, Retrieval Rule 2 T=0 120/120 & T=1.0 239/240 to 235K tokens, 71+ GB MemAvailable/Spark), OpenAI-compatible API on port 8000."
 
 model: RadixArk/Qwen4-35B-A3B-NVFP4
 model_revision: 7d83fac3c8f038eebf69d6373e332853fb5001a7
-container: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.2.0
+container: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.3.0
 runtime: sglang
 
 min_nodes: 2
 max_nodes: 2
 
 metadata:
-  release: "v1.2.0"
-  image_id: "sha256:943319d0e0644737bed7bcdda007538a3fae9125ff9a9773d1c8bdfc079b1ab8"
-  image_hosting: "ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.2.0 (public)"
-  engine: "tensorfold-native 1.3.8, upstream c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0 + qwen4-base + carbon-v1 (41561eaaa) + carbon-v2 (0c2bea59c) + carbon-v3 (8c6de199f), CUDA 13.3 sm_121a + cuda-compat-13.3 + NCCL 2.30.7 + rdma-core"
+  release: "v1.3.0"
+  image_digest: "sha256:f4242dde63ef04ba5bc21761be137c94510884bb6456c5ebb2f0aa0d854af4e6"
+  image_id: "sha256:4b500afe3edf19144bf416b29e4dc2567a2582d6cb11cf7086a42716a6506848"
+  image_hosting: "ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.3.0 (public)"
+  engine: "tensorfold-native 1.3.8, upstream c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0 + qwen4-base + carbon-v1 (41561eaaa) + carbon-v2 (0c2bea59c) + carbon-v3 (8c6de199f) + carbon-v4 (2135bbf43), CUDA 13.3 sm_121a + cuda-compat-13.3 + NCCL 2.30.7 + rdma-core"
   xgrammar: "mlc-ai/xgrammar v0.2.8 (97787376faee5ed8466cfad57c99855e4ce2f6aa) + dlpack (bbd2f4d32427e548797929af08cfe2a9cbb3cf12)"
   license_model: "Apache-2.0"
   license_engine: "Apache-2.0 (NVIDIA cuda-compat-13.3 under NVIDIA SLA, NCCL BSD-3-Clause, rdma-core GPLv2/BSD-2-Clause; see NOTICE)"
@@ -78,8 +80,10 @@ env:
   NCCL_IB_HCA: rocep1s0f1,roceP2p1s0f1
   NCCL_CUMEM_ENABLE: "0"
   NCCL_MAX_CTAS: "4"
+  TF_ROCE: "1"
   TF_FLASHNEXT_TP_FAST: "1"
   TF_FLASHNEXT_TP_BF16: "1"
+  TF_FLASHNEXT_WINDOW_GRAPH: "0"
   TF_FLASHNEXT_TABLE_WARM: "1"
   TF_FLASHNEXT_GATHER_EARLY: "1"
   TF_FLASHNEXT_ATTN_LANES: "1"

@@ -4,9 +4,37 @@ Release history and pinned component digests for `qwen4-35b-a3b-dgx-spark`.
 
 | Release | Date | Image Tag | Image ID / Digest | TensorFold Commit | Hardmode | Retrieval Rule 2 (`T=0` / `T=1.0`) | Code `c1` `T=0` | Cold PP `8K` / `131K` |
 |---|---|---|---|---|---|---|---:|---:|
+| **`v1.3.0`** (`2x TP=2` & `1x`) | 2026-12-09 | `ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.3.0` | `sha256:f4242dde63ef...` | `c05d9ff3` + `carbon-v4` (`2135bbf43`) | `91 / 100` | `120 / 120` / `239 / 240` | `119.0 tok/s` (`2x`) | `4,720` / `4,485 tok/s` (`2x`) |
 | **`v1.2.0`** (`2x TP=2` & `1x`) | 2026-12-09 | `ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.2.0` | ID `sha256:943319d0e064...` | `c05d9ff3` + `carbon-v3` (`8c6de199f`) | `91 / 100` | `120 / 120` / `238 / 240` | `112.9 tok/s` (`2x`) | `4,598` / `4,378 tok/s` (`2x`) |
 | **`v1.1.0`** (`1x`) | 2026-12-08 | `ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.1.0` | `sha256:67914e4b0cf2...` | `c05d9ff3` + `carbon-v2` (`0c2bea59c`) | `90 / 100` | `120 / 120` / `238 / 240` | `97.9 tok/s` | `4,308` / `4,044 tok/s` |
 | **`v1.0.0`** (`1x`) | 2026-12-07 | `ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.0.0` | `sha256:fff5a15d6e19...` | `c05d9ff3` + `carbon-v1` (`41561eaaa`) | `92 / 100` | `120 / 120` / `234 / 240` | `100.3 tok/s` | `4,266` / `3,944 tok/s` |
+
+---
+
+## `v1.3.0` (2026-12-09)
+
+Unified `1x` and **`2x DGX Spark` (`TP=2` over dual-rail 200 GbE ConnectX-7 RoCEv2 RDMA)** release (`carbon-v4`, `2135bbf43`). Adds direct dual-rail RoCEv2 RDMA Verbs collectives (`RoCEnante`), fused BF16 Hyper-Connection writeback across all `n >= 1` (halving wire bytes on decode too and removing 80 `fn_bf16_to_f32` unpacks), and batched multi-stream `.keep_many` rollback. Lifts `2x` single-stream decode to `119.0 tok/s` code (`115.6` at `T=1.0`), `127.4 tok/s` math, `93.9 tok/s` prose (`+15.4%` vs `v1.2.0`), and `68.6 tok/s` plain `--no-drafts` (`+24.3%` vs `v1.2.0`); lifts `2x` `c16/c32` code aggregate to `533.7 / 564.7 tok/s` (`+19.7% / +17.9%` vs `v1.2.0`), `1x` `c32` code to `545.7 tok/s` (`+37.3%` via `TF_FLASHNEXT_MTP_MAX_LANES=32`), and `2x` `131K` cold prefill to `4,485 tok/s` (`4,543` plain, `28.84 s`).
+
+### Pinned Components
+
+| Component | Source / Pin | Checksum |
+|---|---|---|
+| Model checkpoint | `RadixArk/Qwen4-35B-A3B-NVFP4` @ `7d83fac3c8f038eebf69d6373e332853fb5001a7` | Apache-2.0 |
+| Container image | `ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.3.0` (also tagged `carbon-v4-2135bbf43`) | Manifest `sha256:f4242dde63ef04ba5bc21761be137c94510884bb6456c5ebb2f0aa0d854af4e6`, ID `sha256:4b500afe3edf19144bf416b29e4dc2567a2582d6cb11cf7086a42716a6506848` (`1.14 GB` / `1,144,644,329` bytes unpacked) |
+| Upstream engine | `ashhart/TensorFold` @ `c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0` (`1.3.8`) | Apache-2.0 |
+| Patched binary | `/opt/tf/bin/tensorfold-native` (`carbon-v4` `2135bbf43`, CUDA `13.3` `sm_121a`, Zig `0.17.0`) | `sha256:ec67b4cbc7b6987b91128634fef6c4ca4216267dc3edbeb30a8e3a9b0d76bb04` |
+| Entry wrapper | `/opt/tf/bin/sparkrun-serve` (`1x` solo & `2x TP=2` RoCEv2 GID auto-detect) | `sha256:a8324091a97eebf26914384e518c57d0971c7eba46c635568523360b614a801c` |
+| Grammar library | `/opt/tf/lib/libtfgrammar.so` (`mlc-ai/xgrammar` `v0.2.8` `97787376` + `dlpack` `bbd2f4d3`) | `sha256:9b3e33f8baa810427548ebc04ac80f9ef98e7281298e6df8410d9d0e84c88b31` |
+| CUDA compat driver | `/opt/cuda-compat-13.3/libcuda.so.610.43.02` (from `nvcr.io/nvidia/pytorch:26.07-py3`) | `md5:5f38b4ba53bff882bf86baaecb6f3c29` |
+| NCCL & RDMA verbs | `libnccl.so.2.30.7`, `libibverbs.so.1.16.63.0`, `libmlx5.so.1.27.63.0`, `mlx5.driver`, `libnl-3`/`libnl-route-3` | BSD-3-Clause / GPLv2-BSD-2-Clause / LGPLv2.1 |
+
+### Key Changes (`carbon-v4`, `8c6de199f..2135bbf43`)
+
+- Direct dual-rail RoCEv2 RDMA Verbs collectives (`TF_ROCE=1`, `RoCEnante`: `roce_gather.cu`, `roce.zig`, `roce_launch.zig`, `cuda_collective.zig`, `cuda_rank_engine.zig`): auto-uses both active CX-7 HCAs (`rocep1s0f1` + `roceP2p1s0f1`, 2 stripes/peer, shards up to `1024 KiB`) for `roce_sum_bf16` and `roce_sum_f32`.
+- Fused BF16 Hyper-Connection writeback (`flashnext_hc.cu` `MODE == 5`: `fn_hc_writeback_bf16`, `fn_hc_writeback_norm_bf16`, `fn_hc_writeback_norm_bf16_q8`) across all `n >= 1`, removing the `n >= 32` threshold and all 80 `fn_bf16_to_f32` unpacks.
+- Batched multi-stream `.keep_many` rollback (`rollbackEager` in `cuda_rank_wire.zig`, `cuda_rank_engine.zig`, `cuda_lanes*.zig`, `cuda_mtp_*.zig`), collapsing up to 32 serialized GPU stream syncs and TCP round-trips per decode step into 1.
+- Recipe tuning: `TF_FLASHNEXT_WINDOW_GRAPH=0` on `2x` (`TP=2`) and `TF_FLASHNEXT_MTP_MAX_LANES=32` on `1x`.
+- Full unbroken `2x TP=2` Quality Gate (`gate-carbon-v4-tp2`): `hardmode 91/100` (`161/176` pts, `1.3 s` median turn), `TC-45 5/5` (`39 ms` TTFT), `straggler` worst `1.02`, `Retrieval Rule 2` `T=0 120/120` & `T=1.0 239/240`, lowest `MemAvailable` `71,840 MB` (`dgx-01`) / `78,227 MB` (`dgx-02`), `0` HTTP 5xx, `0` `U+FFFD`, `0` CUDA/nonfinite errors.
 
 ---
 

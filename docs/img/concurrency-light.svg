@@ -2,48 +2,50 @@
 <text x="0.0" y="16.0" font-size="15" font-weight="600" fill="#191919" text-anchor="start">Combined output across concurrent requests, tokens per second</text>
 <text x="0.0" y="36.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Code workload, median of 3 runs, greedy decoding, 512 output tokens per request.</text>
 <rect x="0" y="53" width="10" height="10" rx="2" fill="#257de0"/>
-<text x="16.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.2.0 (2x Spark TP=2)</text>
+<text x="16.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.3.0 (2x Spark TP=2)</text>
 <rect x="190" y="53" width="10" height="10" rx="2" fill="#f47230"/>
-<text x="206.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.1.0 (1x Spark)</text>
-<rect x="345" y="53" width="10" height="10" rx="2" fill="#9a9a9a"/>
-<text x="361.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Previous build (1x p6)</text>
+<text x="206.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.2.0 (2x Spark TP=2)</text>
+<rect x="380" y="53" width="10" height="10" rx="2" fill="#9a9a9a"/>
+<text x="396.0" y="62.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Previous build (1x p6)</text>
 <line x1="48" y1="334.0" x2="640" y2="334.0" stroke="#c2c2c2"/>
 <text x="40.0" y="338.0" font-size="11" font-weight="400" fill="#666666" text-anchor="end">0</text>
-<line x1="48" y1="285.9" x2="640" y2="285.9" stroke="#e7e7e7"/>
-<text x="40.0" y="289.9" font-size="11" font-weight="400" fill="#666666" text-anchor="end">100</text>
-<line x1="48" y1="237.8" x2="640" y2="237.8" stroke="#e7e7e7"/>
-<text x="40.0" y="241.8" font-size="11" font-weight="400" fill="#666666" text-anchor="end">200</text>
-<line x1="48" y1="189.8" x2="640" y2="189.8" stroke="#e7e7e7"/>
-<text x="40.0" y="193.8" font-size="11" font-weight="400" fill="#666666" text-anchor="end">300</text>
-<line x1="48" y1="141.7" x2="640" y2="141.7" stroke="#e7e7e7"/>
-<text x="40.0" y="145.7" font-size="11" font-weight="400" fill="#666666" text-anchor="end">400</text>
-<line x1="48" y1="93.6" x2="640" y2="93.6" stroke="#e7e7e7"/>
-<text x="40.0" y="97.6" font-size="11" font-weight="400" fill="#666666" text-anchor="end">500</text>
+<line x1="48" y1="293.7" x2="640" y2="293.7" stroke="#e7e7e7"/>
+<text x="40.0" y="297.7" font-size="11" font-weight="400" fill="#666666" text-anchor="end">100</text>
+<line x1="48" y1="253.4" x2="640" y2="253.4" stroke="#e7e7e7"/>
+<text x="40.0" y="257.4" font-size="11" font-weight="400" fill="#666666" text-anchor="end">200</text>
+<line x1="48" y1="213.0" x2="640" y2="213.0" stroke="#e7e7e7"/>
+<text x="40.0" y="217.0" font-size="11" font-weight="400" fill="#666666" text-anchor="end">300</text>
+<line x1="48" y1="172.7" x2="640" y2="172.7" stroke="#e7e7e7"/>
+<text x="40.0" y="176.7" font-size="11" font-weight="400" fill="#666666" text-anchor="end">400</text>
+<line x1="48" y1="132.4" x2="640" y2="132.4" stroke="#e7e7e7"/>
+<text x="40.0" y="136.4" font-size="11" font-weight="400" fill="#666666" text-anchor="end">500</text>
+<line x1="48" y1="92.1" x2="640" y2="92.1" stroke="#e7e7e7"/>
+<text x="40.0" y="96.1" font-size="11" font-weight="400" fill="#666666" text-anchor="end">600</text>
 <text x="48.0" y="352.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">1</text>
 <text x="284.8" y="352.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">4</text>
 <text x="403.2" y="352.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">8</text>
 <text x="521.6" y="352.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">16</text>
 <text x="640.0" y="352.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">32</text>
 <text x="344.0" y="372.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">Concurrent requests (log scale)</text>
-<polyline points="48.0,298.4 284.8,243.4 403.2,205.0 521.6,158.3 640.0,206.5" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="48.0" cy="298.4" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
-<circle cx="284.8" cy="243.4" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
-<circle cx="403.2" cy="205.0" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
-<circle cx="521.6" cy="158.3" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
-<circle cx="640.0" cy="206.5" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
-<text x="652.0" y="210.5" font-size="12" font-weight="400" fill="#666666" text-anchor="start">265  Previous build (1x p6)</text>
-<polyline points="48.0,287.5 284.8,220.4 403.2,173.8 521.6,121.2 640.0,141.4" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="48.0" cy="287.5" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="284.8" cy="220.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="403.2" cy="173.8" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="521.6" cy="121.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<circle cx="640.0" cy="141.4" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
-<text x="652.0" y="145.4" font-size="12" font-weight="400" fill="#666666" text-anchor="start">401  v1.1.0 (1x Spark)</text>
-<polyline points="48.0,280.2 284.8,205.2 403.2,162.6 521.6,119.6 640.0,103.7" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-<circle cx="48.0" cy="280.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="284.8" cy="205.2" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="403.2" cy="162.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="521.6" cy="119.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<circle cx="640.0" cy="103.7" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
-<text x="652.0" y="107.7" font-size="12" font-weight="600" fill="#191919" text-anchor="start">479  v1.2.0 (2x Spark TP=2)</text>
+<polyline points="48.0,304.2 284.8,258.0 403.2,225.8 521.6,186.6 640.0,227.1" fill="none" stroke="#9a9a9a" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="48.0" cy="304.2" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="284.8" cy="258.0" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="403.2" cy="225.8" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="521.6" cy="186.6" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
+<circle cx="640.0" cy="227.1" r="4" fill="#9a9a9a" stroke="#ffffff" stroke-width="2"/>
+<text x="652.0" y="231.1" font-size="12" font-weight="400" fill="#666666" text-anchor="start">265  Previous build (1x p6)</text>
+<polyline points="48.0,288.9 284.8,226.0 403.2,190.2 521.6,154.2 640.0,140.9" fill="none" stroke="#f47230" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="48.0" cy="288.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="284.8" cy="226.0" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="403.2" cy="190.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="521.6" cy="154.2" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<circle cx="640.0" cy="140.9" r="4" fill="#f47230" stroke="#ffffff" stroke-width="2"/>
+<text x="652.0" y="144.9" font-size="12" font-weight="400" fill="#666666" text-anchor="start">479  v1.2.0 (2x Spark TP=2)</text>
+<polyline points="48.0,286.6 284.8,216.6 403.2,170.0 521.6,118.8 640.0,106.3" fill="none" stroke="#257de0" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="48.0" cy="286.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="284.8" cy="216.6" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="403.2" cy="170.0" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="521.6" cy="118.8" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<circle cx="640.0" cy="106.3" r="4" fill="#257de0" stroke="#ffffff" stroke-width="2"/>
+<text x="652.0" y="110.3" font-size="12" font-weight="600" fill="#191919" text-anchor="start">565  v1.3.0 (2x Spark TP=2)</text>
 </svg>
