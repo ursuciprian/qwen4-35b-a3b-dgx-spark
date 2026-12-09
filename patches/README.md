@@ -1,4 +1,4 @@
-# TensorFold Patch Series (`carbon-v1` & `carbon-v2`)
+# TensorFold Patch Series (`carbon-v1`, `carbon-v2` & `carbon-v3`)
 
 Applied on top of upstream [ashhart/TensorFold](https://github.com/ashhart/TensorFold) commit `c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0`.
 
@@ -47,3 +47,16 @@ Boot-time, high-concurrency MTP, and prefill/graph-cache refinements (`41561eaaa
 3. `0003-flashnext-preserve-captured-CUDA-graphs-on-seen-set-.patch` (`0c2bea59c`)
    - Preserves captured `c.map` CUDA graphs when clearing `c.seen` at `4 * max_graphs` (`cuda_window_graph.zig`)
    - Skips `HeadManyKey` CUDA graph capture on heterogeneous `> 8`-lane absorb passes (`cuda_mtp_pieces.zig`) to prevent graph re-capture thrashing
+
+## `carbon-v3/`
+
+`sm_121a` prefill fusions and fast native `2x DGX Spark` (`TP=2` RoCEv2) serving (`0c2bea59c..8c6de199f`):
+
+1. `0001-carbon-v3-sm_121a-prefill-fusions-and-fast-2x-DGX-Sp.patch` (`8c6de199f`)
+   - **MXFP8 TC `128x64` N-alignment relaxation (`cuda_mxfp8_tc.zig`):** Relaxes `use_128` from `npad % 128 == 0` to `npad % 64 == 0`, enabling the `128x64` tile on all 30 DeltaNet `GDN in` projections (`1.14x–1.19x` faster on GB10, `0` mismatches).
+   - **Fused prefill MXFP8 activation quantization (`flashnext_attn.cu`, `flashnext_gdn_fused.cuh`, `cuda_batch.zig`, `cuda_split_lane.zig`):** Fuses `fn_attn_gate_q8` and `fn_gdn_fused[_h8]_q8` to emit `(aq, as)` directly for `outPreQuant`, eliminating 40 `tf_mxfp8_quant_fast` launches and `2.56 GB/chunk` of DRAM traffic on prefill (`n >= 128`).
+   - **Fast `2x` `TP=2` path (`TF_FLASHNEXT_TP_FAST=1`, `TF_FLASHNEXT_TP_BF16=1`):**
+     - Sharded `DENSE_Q8=3` MXFP8 projections (`q8.stitchedCut` / `q8.cut`) with column-cut `out_proj`/`o_proj`/`shared_expert.down_proj` and local MoE `sumSlots`, reducing collectives per 40-layer pass from **161 to 80** and MoE collective volume by **9x** (`[n, 2048]` instead of `[n, 9, 2048]`).
+     - Direct BF16 `ncclAllReduce` (`Collective.sumBf16`, `fn_moe_sum_bf16`, vectorized `fn_bf16_to_f32`) for `n >= 32`, halving RoCEv2 wire bytes (`18.96 GB -> 9.48 GB` on 32K prefill).
+     - Side-stream `shared_expert` overlap on both ranks (`cuda_batch_side.zig`), single-launch `ROUTER_FAST` with `(EP_FIRST, EP_COUNT)` (`route_rows.cu`), templated `GDN_LANES32` `_h8` kernels (`flashnext_gdn_lanes.cuh`), rank-1 `projectHead` skip (`cuda_batch_head.zig`), and `TP=2` GPU `DEVICE_DRAW` + `HEAD2_COMPACT` + rank-1 `roundTo(..., false)` (`cuda_lanes.zig`, `cuda_rank_engine.zig`).
+     - Paged KV pool (`TF_FLASHNEXT_KV_PAGES=4096`) enabled on `TP=2` with per-rank `Heads.half` seq/draft sizing (`cuda_lanes_load.zig`, `cuda_pages.zig`, `cuda_snap.zig`, `cuda_kv_lanes.zig`, `cuda_mtp_draft.zig`), holding model memory to `17.97 GiB` per Spark and supporting `--parallel 32 --context 262144 --prompt-cache-gib 16`.

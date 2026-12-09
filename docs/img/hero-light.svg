@@ -1,54 +1,64 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 390" width="860" height="390" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-label="Headline results for v1.1.0 on one DGX Spark">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 860 438" width="860" height="438" font-family='system-ui, -apple-system, "Segoe UI", Helvetica, Arial, sans-serif' role="img" aria-label="Headline results for v1.2.0 on 2x DGX Spark TP=2 vs 1x">
 <rect x="0.5" y="0.5" width="205.0" height="103" rx="8" fill="none" stroke="#d9d9d9"/>
-<text x="16.0" y="26.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Code, one stream</text>
-<text x="16.0" y="62.0" font-size="28" font-weight="600" fill="#191919" text-anchor="start">98 tok/s</text>
-<text x="16.0" y="86.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">75 on the previous build</text>
+<text x="14.0" y="26.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">Code, one stream (2x TP=2)</text>
+<text x="14.0" y="62.0" font-size="27" font-weight="600" fill="#191919" text-anchor="start">113 tok/s</text>
+<text x="14.0" y="86.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">98 on 1x v1.1 · 75 on p6</text>
 <rect x="218.5" y="0.5" width="205.0" height="103" rx="8" fill="none" stroke="#d9d9d9"/>
-<text x="234.0" y="26.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Code, 16 streams combined</text>
-<text x="234.0" y="62.0" font-size="28" font-weight="600" fill="#191919" text-anchor="start">443 tok/s</text>
-<text x="234.0" y="86.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">401 at 32 (was 375 in v1.0)</text>
+<text x="232.0" y="26.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">Code, 32 streams combined</text>
+<text x="232.0" y="62.0" font-size="27" font-weight="600" fill="#191919" text-anchor="start">479 tok/s</text>
+<text x="232.0" y="86.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">401 on 1x v1.1 · 265 on p6</text>
 <rect x="436.5" y="0.5" width="205.0" height="103" rx="8" fill="none" stroke="#d9d9d9"/>
-<text x="452.0" y="26.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Cold prefill, 131K-token prompt</text>
-<text x="452.0" y="62.0" font-size="28" font-weight="600" fill="#191919" text-anchor="start">4,044 tok/s</text>
-<text x="452.0" y="86.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">32 s · 4,144 without drafts</text>
+<text x="450.0" y="26.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">Cold prefill, 131K prompt</text>
+<text x="450.0" y="62.0" font-size="27" font-weight="600" fill="#191919" text-anchor="start">4,378 tok/s</text>
+<text x="450.0" y="86.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">29.9 s · 4,441 plain</text>
 <rect x="654.5" y="0.5" width="205.0" height="103" rx="8" fill="none" stroke="#d9d9d9"/>
-<text x="670.0" y="26.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">tool-eval-bench hardmode</text>
-<text x="670.0" y="62.0" font-size="28" font-weight="600" fill="#191919" text-anchor="start">90 / 100</text>
-<text x="670.0" y="86.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">pass bar 88 · 31 s boot</text>
+<text x="668.0" y="26.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">tool-eval-bench hardmode</text>
+<text x="668.0" y="62.0" font-size="27" font-weight="600" fill="#191919" text-anchor="start">91 / 100</text>
+<text x="668.0" y="86.0" font-size="11.5" font-weight="400" fill="#666666" text-anchor="start">bar 88 · 71+ GB free/node</text>
 <text x="0.0" y="148.0" font-size="15" font-weight="600" fill="#191919" text-anchor="start">Single-stream decode speed, tokens per second</text>
 <text x="0.0" y="168.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Median of 3 runs, greedy decoding, thinking off. Longer bars are faster.</text>
 <rect x="0" y="185" width="10" height="10" rx="2" fill="#257de0"/>
-<text x="16.0" y="194.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.1.0</text>
-<rect x="82" y="185" width="10" height="10" rx="2" fill="#9a9a9a"/>
-<text x="98.0" y="194.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Previous build</text>
-<line x1="110.0" y1="212" x2="110.0" y2="362" stroke="#e7e7e7"/>
-<text x="110.0" y="378.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">0</text>
-<line x1="223.3" y1="212" x2="223.3" y2="362" stroke="#e7e7e7"/>
-<text x="223.3" y="378.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">20</text>
-<line x1="336.7" y1="212" x2="336.7" y2="362" stroke="#e7e7e7"/>
-<text x="336.7" y="378.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">40</text>
-<line x1="450.0" y1="212" x2="450.0" y2="362" stroke="#e7e7e7"/>
-<text x="450.0" y="378.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">60</text>
-<line x1="563.3" y1="212" x2="563.3" y2="362" stroke="#e7e7e7"/>
-<text x="563.3" y="378.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">80</text>
-<line x1="676.7" y1="212" x2="676.7" y2="362" stroke="#e7e7e7"/>
-<text x="676.7" y="378.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">100</text>
-<line x1="790.0" y1="212" x2="790.0" y2="362" stroke="#e7e7e7"/>
-<text x="790.0" y="378.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">120</text>
-<text x="98.0" y="241.0" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Code</text>
-<path d="M110,220.0 h550.8 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-550.8 z" fill="#257de0"/>
-<text x="670.8" y="232.0" font-size="12" font-weight="600" fill="#191919" text-anchor="start">97.9</text>
-<path d="M110,238.0 h419.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-419.3 z" fill="#9a9a9a"/>
-<text x="539.3" y="250.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">74.7</text>
-<text x="98.0" y="291.0" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Math</text>
-<path d="M110,270.0 h579.7 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-579.7 z" fill="#257de0"/>
-<text x="699.7" y="282.0" font-size="12" font-weight="600" fill="#191919" text-anchor="start">103.0</text>
-<path d="M110,288.0 h458.4 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-458.4 z" fill="#9a9a9a"/>
-<text x="578.4" y="300.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">81.6</text>
-<text x="98.0" y="341.0" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Prose</text>
-<path d="M110,320.0 h415.3 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-415.3 z" fill="#257de0"/>
-<text x="535.3" y="332.0" font-size="12" font-weight="600" fill="#191919" text-anchor="start">74.0</text>
-<path d="M110,338.0 h336.6 a4,4 0 0 1 4,4 v8 a4,4 0 0 1 -4,4 h-336.6 z" fill="#9a9a9a"/>
-<text x="456.6" y="350.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">60.1</text>
-<line x1="110" y1="212" x2="110" y2="362" stroke="#c2c2c2"/>
+<text x="16.0" y="194.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.2.0 (2x Spark TP=2)</text>
+<rect x="190" y="185" width="10" height="10" rx="2" fill="#f47230"/>
+<text x="206.0" y="194.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">v1.1.0 (1x Spark)</text>
+<rect x="345" y="185" width="10" height="10" rx="2" fill="#9a9a9a"/>
+<text x="361.0" y="194.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">Previous build (1x p6)</text>
+<line x1="110.0" y1="212" x2="110.0" y2="410" stroke="#e7e7e7"/>
+<text x="110.0" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">0</text>
+<line x1="207.1" y1="212" x2="207.1" y2="410" stroke="#e7e7e7"/>
+<text x="207.1" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">20</text>
+<line x1="304.3" y1="212" x2="304.3" y2="410" stroke="#e7e7e7"/>
+<text x="304.3" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">40</text>
+<line x1="401.4" y1="212" x2="401.4" y2="410" stroke="#e7e7e7"/>
+<text x="401.4" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">60</text>
+<line x1="498.6" y1="212" x2="498.6" y2="410" stroke="#e7e7e7"/>
+<text x="498.6" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">80</text>
+<line x1="595.7" y1="212" x2="595.7" y2="410" stroke="#e7e7e7"/>
+<text x="595.7" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">100</text>
+<line x1="692.9" y1="212" x2="692.9" y2="410" stroke="#e7e7e7"/>
+<text x="692.9" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">120</text>
+<line x1="790.0" y1="212" x2="790.0" y2="410" stroke="#e7e7e7"/>
+<text x="790.0" y="426.0" font-size="11" font-weight="400" fill="#666666" text-anchor="middle">140</text>
+<text x="98.0" y="248.0" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Code</text>
+<path d="M110,220.5 h544.4 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-544.4 z" fill="#257de0"/>
+<text x="664.4" y="232.0" font-size="12" font-weight="600" fill="#191919" text-anchor="start">112.9</text>
+<path d="M110,237.5 h471.5 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-471.5 z" fill="#f47230"/>
+<text x="591.5" y="249.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">97.9</text>
+<path d="M110,254.5 h358.8 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-358.8 z" fill="#9a9a9a"/>
+<text x="478.8" y="266.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">74.7</text>
+<text x="98.0" y="314.0" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Math</text>
+<path d="M110,286.5 h591.0 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-591.0 z" fill="#257de0"/>
+<text x="711.0" y="298.0" font-size="12" font-weight="600" fill="#191919" text-anchor="start">122.5</text>
+<path d="M110,303.5 h496.3 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-496.3 z" fill="#f47230"/>
+<text x="616.3" y="315.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">103.0</text>
+<path d="M110,320.5 h392.3 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-392.3 z" fill="#9a9a9a"/>
+<text x="512.3" y="332.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">81.6</text>
+<text x="98.0" y="380.0" font-size="13" font-weight="400" fill="#191919" text-anchor="end">Prose</text>
+<path d="M110,352.5 h391.4 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-391.4 z" fill="#257de0"/>
+<text x="511.4" y="364.0" font-size="12" font-weight="600" fill="#191919" text-anchor="start">81.4</text>
+<path d="M110,369.5 h355.4 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-355.4 z" fill="#f47230"/>
+<text x="475.4" y="381.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">74.0</text>
+<path d="M110,386.5 h287.9 a4,4 0 0 1 4,4 v7 a4,4 0 0 1 -4,4 h-287.9 z" fill="#9a9a9a"/>
+<text x="407.9" y="398.0" font-size="12" font-weight="400" fill="#666666" text-anchor="start">60.1</text>
+<line x1="110" y1="212" x2="110" y2="410" stroke="#c2c2c2"/>
 </svg>

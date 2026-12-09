@@ -1,0 +1,115 @@
+# Release: v1.2.0 (2026-12-09)
+# Qwen4-35B-A3B NVFP4 on two NVIDIA DGX Sparks (GB10, sm_121a) with TensorFold native (carbon-v3, TP=2 over 200 GbE RoCEv2).
+#
+# Image: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.2.0 (1.14 GB unpacked, unified 1x & 2x runtime)
+#   Image ID:        sha256:943319d0e0644737bed7bcdda007538a3fae9125ff9a9773d1c8bdfc079b1ab8
+#   tensorfold-native (8c6de199f): sha256:e60fdcff1f3df30a18bb982a30d0a6bb01a87a9974bb56413155ee09ca1a8ac4
+#   sparkrun-serve:                sha256:a8324091a97eebf26914384e518c57d0971c7eba46c635568523360b614a801c
+#   libtfgrammar.so (xgrammar v0.2.8 97787376 + dlpack bbd2f4d3):
+#                    sha256:9b3e33f8baa810427548ebc04ac80f9ef98e7281298e6df8410d9d0e84c88b31
+#   cuda-compat-13.3 (610.43.02 from nvcr.io/nvidia/pytorch:26.07-py3): md5:5f38b4ba53bff882bf86baaecb6f3c29
+#   NCCL 2.30.7 + rdma-core (libibverbs 1.16.63, libmlx5 1.27.63, mlx5.driver) + libnl-3/libnl-route-3
+#
+# Benchmark vs 1x v1.1.0 & ctrl-p6-mtp (2x DGX Spark over 200 GbE CX-7 RoCEv2, 2026-12-09, --prompt-cache-gib 0 --parallel 32, median of 3):
+#   - Decode code c1/c4/c8/c16/c32 (T=0, agg): 111.8 / 267.8 / 356.5 / 446.0 / 479.0 tok/s (c1 req 112.9, +15.3% vs v1.1.0; c32 +19.5% vs v1.1.0, +80.6% vs p6)
+#   - Decode code c1/c4/c8/c32 (T=1.0 card, agg): 102.7 / 243.0 / 319.7 / 429.4 tok/s (c1 req 103.5)
+#   - Decode prose c1/c4/c8/c16 (T=0, agg): 80.9 / 214.4 / 291.4 / 377.3 tok/s (c1 req 81.4)
+#   - Decode math c1 (T=0 / T=0.6, req / agg): 122.5 / 118.5 and 118.6 / 114.3 tok/s (+18.9% / +15.3% req vs v1.1.0)
+#   - Plain (--no-drafts) code c4/c8/c16: 182.9 / 282.1 / 392.7 tok/s (+25% to +28% vs 1x plain)
+#   - Cold prefill 2K/8K/32K/131K (MTP): 4,622 / 4,598 / 4,581 / 4,378 tok/s (131K in 29.95 s, +4.6% to +8.3% vs v1.1.0)
+#   - Cold prefill 2K/8K/32K/131K (--no-drafts): 4,732 / 4,732 / 4,663 / 4,441 tok/s (131K in 29.49 s, +5.1% to +7.2% vs v1.1.0)
+#
+# Full Quality Gate (dgx-01 + dgx-02, 2026-12-09, --prompt-cache-gib 16 --parallel 32):
+#   - Boot to /health 200: 69 s (17.97 GiB model/rank, 16.0 GiB prompt cache verified)
+#   - tool-eval-bench --hardmode (88 scenarios): 91/100 (160/176 pts, responsiveness 77/100, median turn 1.4 s; pass >= 88)
+#   - TC-45 (tool_choice=required, 5 trials): 5/5 (2.0 +/- 0.0, Pass@5 100.0%, Pass^5 100.0%, 43 ms TTFT)
+#   - straggler (c5..c16 x 3 rounds): worst wall max/median 1.02 (pass <= 1.05, 0 preemptions, 0.00 s queue)
+#   - Retrieval Rule 2 (8K..128K, up to 234,979 actual tokens): T=0 120/120 exact, T=1.0 238/240 (PASS)
+#   - Lowest MemAvailable: 71,329 MB (dgx-01) / 78,051 MB (dgx-02); 0 HTTP 5xx; 0 U+FFFD
+#
+# Run:
+#   sparkrun registry add https://github.com/ursuciprian/qwen4-35b-a3b-dgx-spark
+#   sparkrun run qwen4-35b-a3b-tensorfold-2x-dgx-spark --hosts <spark1-cx7-ip>,<spark2-cx7-ip>
+
+recipe_version: "2"
+builder: docker-pull
+description: "Qwen4-35B-A3B NVFP4 (RadixArk build) on two DGX Sparks (TP=2 over 200 GbE ConnectX-7 RoCEv2) with TensorFold native carbon-v3 (sm_121a prefill fusions, sharded MXFP8 DENSE_Q8=3, 80-collective BF16 AllReduce TP=2 fast path, paged KV pool, GPU DEVICE_DRAW/HEAD2_COMPACT, xgrammar), built-in MTP head drafts, 262,144-token context, 16 GiB prompt cache, quality-gated v1.2.0 (hardmode 91/100, TC-45 5/5 at 43 ms TTFT, straggler 1.02, Retrieval Rule 2 T=0 120/120 & T=1.0 238/240 to 235K tokens, 71+ GB MemAvailable/Spark), OpenAI-compatible API on port 8000."
+
+model: RadixArk/Qwen4-35B-A3B-NVFP4
+model_revision: 7d83fac3c8f038eebf69d6373e332853fb5001a7
+container: ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.2.0
+runtime: sglang
+
+min_nodes: 2
+max_nodes: 2
+
+metadata:
+  release: "v1.2.0"
+  image_id: "sha256:943319d0e0644737bed7bcdda007538a3fae9125ff9a9773d1c8bdfc079b1ab8"
+  image_hosting: "ghcr.io/ursuciprian/qwen4-35b-a3b-dgx-spark:v1.2.0 (public)"
+  engine: "tensorfold-native 1.3.8, upstream c05d9ff3b879b94d2c7c0d35967b5b1536eeb7e0 + qwen4-base + carbon-v1 (41561eaaa) + carbon-v2 (0c2bea59c) + carbon-v3 (8c6de199f), CUDA 13.3 sm_121a + cuda-compat-13.3 + NCCL 2.30.7 + rdma-core"
+  xgrammar: "mlc-ai/xgrammar v0.2.8 (97787376faee5ed8466cfad57c99855e4ce2f6aa) + dlpack (bbd2f4d32427e548797929af08cfe2a9cbb3cf12)"
+  license_model: "Apache-2.0"
+  license_engine: "Apache-2.0 (NVIDIA cuda-compat-13.3 under NVIDIA SLA, NCCL BSD-3-Clause, rdma-core GPLv2/BSD-2-Clause; see NOTICE)"
+
+defaults:
+  port: 8000
+  host: 0.0.0.0
+  tensor_parallel: 2
+  max_model_len: 262144
+  prompt_cache_gib: 16
+  parallel: 32
+  engine_model_name: qwen4-35b-a3b
+
+executor_config:
+  entrypoint: ""
+  shm_size: 16gb
+  cap_add:
+    - IPC_LOCK
+  ulimit:
+    - memlock=-1:-1
+    - stack=67108864
+    - nofile=65535:65535
+  devices:
+    - /dev/infiniband
+
+env:
+  NCCL_SOCKET_IFNAME: enp1s0f1np1
+  NCCL_IB_HCA: rocep1s0f1,roceP2p1s0f1
+  NCCL_CUMEM_ENABLE: "0"
+  NCCL_MAX_CTAS: "4"
+  TF_FLASHNEXT_TP_FAST: "1"
+  TF_FLASHNEXT_TP_BF16: "1"
+  TF_FLASHNEXT_TABLE_WARM: "1"
+  TF_FLASHNEXT_GATHER_EARLY: "1"
+  TF_FLASHNEXT_ATTN_LANES: "1"
+  TF_FLASHNEXT_ATTN_LANES_PAGED: "1"
+  TF_FLASHNEXT_GDN_LANES32: "1"
+  TF_FLASHNEXT_DEVICE_DRAW: "1"
+  TF_FLASHNEXT_KV_PAGES: "4096"
+  TF_FLASHNEXT_DENSE_Q8: "3"
+  TF_FLASHNEXT_HEAD2: "1"
+  TF_FLASHNEXT_HEAD2_KEEP: "256"
+  TF_FLASHNEXT_HEAD2_COMPACT: "1"
+  TF_FLASHNEXT_MXFP8_TC: "1"
+  TF_FLASHNEXT_MOE_FP4_TC: "1"
+  TF_FLASHNEXT_PROMPT_EXPERT_TILE: "2"
+  TF_FLASHNEXT_QSA_TC: "1"
+  TF_FLASHNEXT_HC_Q8_FUSE: "1"
+  TF_FLASHNEXT_ROUTER_FAST: "1"
+  TF_FLASHNEXT_MOE_PDL: "1"
+  TF_FLASHNEXT_ATTN_PIPE: "0"
+  TF_FLASHNEXT_PREFILL_MTP_LEAN: "1"
+  TF_FLASHNEXT_CHUNK_SOLO: "8192"
+  TF_FLASHNEXT_MTP_MAX_LANES: "32"
+
+command: |
+  /opt/tf/bin/sparkrun-serve ${HF_HUB_CACHE:-${HF_HOME:-/cache/huggingface}/hub}/models--RadixArk--Qwen4-35B-A3B-NVFP4/snapshots/7d83fac3c8f038eebf69d6373e332853fb5001a7 \
+    --host {host} \
+    --port {port} \
+    --name {engine_model_name} \
+    --alias {model} \
+    --alias qwen4 \
+    --context {max_model_len} \
+    --prompt-cache-gib {prompt_cache_gib} \
+    --parallel {parallel}

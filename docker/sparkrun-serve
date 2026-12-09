@@ -1,0 +1,117 @@
+#!/usr/bin/env bash
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Ciprian Ursu. qwen4-35b-a3b-dgx-spark: sparkrun entry for TensorFold native (1x or 2x TP=2).
+#
+# In 2x mode (sparkrun sglang runtime), sparkrun appends:
+#   --dist-init-addr HOST:PORT --nnodes 2 --node-rank R [--served-model-name NAME]
+# This wrapper translates those into `tensorfold-native serve MODEL --tp 2 --rank R --master HOST --master-port PORT`,
+# auto-detects each rank's RoCE v2 IPv4 GID index from sysfs (moves per Spark and per boot), prepares a chmod-600
+# TF_RANK_SECRET_FILE if unset, and sets a deterministic TENSORFOLD_CHECKPOINT_SHA256 from shard metadata so cold
+# TP=2 boots skip hashing 43.7 GB on every restart while still detecting any shard mismatch.
+set -euo pipefail
+
+SYSFS=${QWEN4_SYSFS:-/sys/class/infiniband}
+
+roce_v2_ipv4_gid() {
+    local port=$SYSFS/$1/ports/1 i
+    for i in $(seq 0 255); do
+        [[ $(cat "$port/gid_attrs/types/$i" 2>/dev/null) == "RoCE v2" ]] || continue
+        [[ $(cat "$port/gids/$i" 2>/dev/null) == 0000:0000:0000:0000:0000:ffff:* ]] && { echo "$i"; return 0; }
+    done
+    return 0
+}
+
+set_nccl_gid() {
+    [[ ${QWEN4_KEEP_NCCL_GID:-0} == 1 || -z ${NCCL_IB_HCA:-} ]] && return 0
+    local hca idx seen=""
+    for hca in ${NCCL_IB_HCA//,/ }; do
+        hca=${hca#=}; hca=${hca%%:*}
+        idx=$(roce_v2_ipv4_gid "$hca")
+        if [[ -z $idx ]]; then echo "[qwen4] $hca: no RoCE v2 IPv4 GID in $SYSFS" >&2; continue; fi
+        echo "[qwen4] $hca: RoCE v2 IPv4 GID index $idx" >&2
+        if [[ -z $seen ]]; then seen=$idx; elif [[ $seen != "$idx" ]]; then seen=mixed; fi
+    done
+    if [[ $seen == mixed ]]; then
+        unset NCCL_IB_GID_INDEX
+        export NCCL_IB_ADDR_FAMILY=AF_INET NCCL_IB_ROCE_VERSION_NUM=2
+    elif [[ -n $seen ]]; then
+        export NCCL_IB_GID_INDEX=$seen
+    fi
+}
+
+prepare_model_dir() {
+    local src=$1
+    if [[ -d "$src/tokenizer-compat" ]]; then
+        local dst=/tmp/qwen4-serve
+        rm -rf "$dst" && mkdir -p "$dst"
+        for f in "$src"/*; do ln -sfn "$f" "$dst/"; done
+        for f in "$src"/tokenizer-compat/*; do ln -sfn "$f" "$dst/"; done
+        rm -f "$dst/tokenizer-compat"
+        echo "$dst"
+    else
+        echo "$src"
+    fi
+}
+
+compute_fast_ckpt_sha256() {
+    local dir=$1
+    {
+        [[ -f "$dir/config.json" ]] && sha256sum "$dir/config.json" | cut -d' ' -f1
+        [[ -f "$dir/model.safetensors.index.json" ]] && sha256sum "$dir/model.safetensors.index.json" | cut -d' ' -f1
+        LC_ALL=C ls -1 "$dir"/*.safetensors 2>/dev/null | while read -r f; do
+            printf '%s %s\n' "$(basename "$f")" "$(stat -Lc '%s' "$f")"
+        done
+    } | sha256sum | cut -d' ' -f1
+}
+
+model_arg=${1:?usage: sparkrun-serve MODEL [tensorfold-native serve flags]}
+shift
+
+rank="" nnodes="" init="" name="" rest=() http=()
+while [[ $# -gt 0 ]]; do
+    case $1 in
+        --dist-init-addr) init=$2; shift 2 ;;
+        --nnodes) nnodes=$2; shift 2 ;;
+        --node-rank) rank=$2; shift 2 ;;
+        --served-model-name|--name) name=$2; shift 2 ;;
+        --host|--port|--alias|--max-tokens) http+=("$1" "$2"); shift 2 ;;
+        *) rest+=("$1"); shift ;;
+    esac
+done
+
+model=$(prepare_model_dir "$model_arg")
+
+if [[ -n $init || ${nnodes:-1} -gt 1 ]]; then
+    [[ -n $rank && -n $init ]] || { echo "[qwen4] TP=2 needs --dist-init-addr and --node-rank" >&2; exit 2; }
+    [[ ${nnodes:-2} == 2 ]] || { echo "[qwen4] TensorFold Qwen4 serves TP=2 on exactly 2 nodes, got --nnodes $nnodes" >&2; exit 2; }
+    master=${QWEN4_MASTER:-${init%:*}}
+    mport=${QWEN4_MASTER_PORT:-${init##*:}}
+    set_nccl_gid
+    if [[ -z ${TF_RANK_SECRET_FILE:-} ]]; then
+        keyfile=/tmp/qwen4-rank.key
+        umask 077
+        printf '%s' "${QWEN4_RANK_SECRET:-qwen4-dgx-spark-tp2-${master}-${mport}}" | sha256sum | cut -d' ' -f1 > "$keyfile"
+        chmod 600 "$keyfile"
+        export TF_RANK_SECRET_FILE=$keyfile
+    fi
+    if [[ -z ${TENSORFOLD_CHECKPOINT_SHA256:-} ]]; then
+        export TENSORFOLD_CHECKPOINT_SHA256=$(compute_fast_ckpt_sha256 "$model")
+    fi
+    cmd=(tensorfold-native serve "$model" --tp 2 --rank "$rank" --master "$master" --master-port "$mport" "${rest[@]}")
+    if [[ $rank == 0 ]]; then
+        cmd+=("${http[@]}")
+        [[ -n $name ]] && cmd+=(--name "$name")
+    fi
+else
+    cmd=(tensorfold-native serve "$model" "${rest[@]}" "${http[@]}")
+    [[ -n $name ]] && cmd+=(--name "$name")
+fi
+
+if [[ ${QWEN4_DRYRUN:-0} == 1 ]]; then
+    printf '%q ' "${cmd[@]}"; echo
+    env | grep -E '^(NCCL_IB_|TF_RANK_SECRET_FILE|TENSORFOLD_CHECKPOINT_SHA256)' | sort || true
+    exit 0
+fi
+
+echo "[qwen4] rank ${rank:-solo}: ${cmd[*]}" >&2
+exec "${cmd[@]}"

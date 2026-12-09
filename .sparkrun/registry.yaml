@@ -1,4 +1,4 @@
 registries:
-  - name: qwen4-35b-a3b-1x
-    description: Qwen4-35B-A3B NVFP4 on one DGX Spark (TP=1), TensorFold native sm_121a + MTP
+  - name: qwen4-35b-a3b
+    description: Qwen4-35B-A3B NVFP4 on 1x (TP=1) or 2x (TP=2 RoCEv2) DGX Spark, TensorFold native sm_121a + MTP
     recipes: recipes
